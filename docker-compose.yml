@@ -1,0 +1,64 @@
+# Start everything:   docker compose up --build -d
+# First admin:        docker compose exec api python -m app.cli create-admin
+# Send demo alerts:   docker compose run --rm sender --synthetic 30
+# Stop:               docker compose down
+#
+# By default the website and the syslog listener answer on this machine only (127.0.0.1).
+# Nothing here is meant to be reachable from the internet.
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: igp
+      POSTGRES_DB: igp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U igp -d igp"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # The database is not published outside Docker.
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://igp:${POSTGRES_PASSWORD}@db:5432/igp
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?Set APP_SECRET_KEY in the .env file}
+      SYSLOG_HOST: 0.0.0.0
+      SYSLOG_PORT: 5514
+      LOCKOUT_ATTEMPTS: ${LOCKOUT_ATTEMPTS:-5}
+      LOCKOUT_MINUTES: ${LOCKOUT_MINUTES:-15}
+      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-15}
+    ports:
+      # Syslog listener. The API itself (port 8000) is reached only through the web service.
+      - "${BIND_ADDRESS:-127.0.0.1}:${SYSLOG_PORT:-5514}:5514/udp"
+      - "${BIND_ADDRESS:-127.0.0.1}:${SYSLOG_PORT:-5514}:5514/tcp"
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-8080}:80"
+
+  # Runs only when asked:  docker compose run --rm sender --synthetic 30
+  sender:
+    image: python:3.15-slim
+    profiles: ["demo"]
+    depends_on:
+      - api
+    volumes:
+      - ./sender:/sender:ro
+    entrypoint: ["python", "/sender/send_alerts.py", "--host", "api", "--port", "5514"]
+
+volumes:
+  pgdata:

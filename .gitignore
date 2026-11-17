@@ -1,0 +1,63 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+secrets/
+
+# --- Datasets and real logs: never commit ---
+data/
+datasets/
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.zip
+*.gz
+*.7z
+*.rar
+*.log
+*.jsonl
+logs/
+
+# --- Trained model files: kept out of Git, rebuilt from the notebook ---
+models/
+*.joblib
+*.pkl
+*.pickle
+*.onnx
+*.ubj
+*.model
+
+# --- Local databases ---
+*.db
+*.sqlite
+*.sqlite3
+pgdata/
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# --- Node / front end ---
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# --- Editors and OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
