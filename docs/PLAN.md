@@ -13,14 +13,14 @@ Tick each step when it is done. "You" is the user. "Claude" drafts and explains;
 - [x] Pages tried in a browser against the running API: sign-in, queue, alert, verdict, overview, connector, activity log, creating a user
 - [ ] Trained model: **not started**. The site uses stand-in rules and says so on every page.
 - [ ] Docker build: **not run yet** (Docker is not installed on the PC)
-- [ ] Git repository: **not created yet** (Git is not installed on the PC)
+- [x] Git repository: created and pushed to a **private** GitHub repository (18 Nov 2026)
 - [ ] Figma mock-ups: skipped for now; the site uses the proposed colours. Decide in step 2.4 whether you still want them.
 
 ## Phase 1: set up the PC (you, about 1 hour) — by 19 Nov
 
-- [ ] 1.1 Install Git: `winget install --id Git.Git -e`
-- [ ] 1.2 Install GitHub CLI: `winget install --id GitHub.cli -e`
-- [ ] 1.3 Sign in to GitHub: `gh auth login` (your GitHub account)
+- [x] 1.1 Install Git (done 18 Nov: portable Git in `C:\Developer\tools\git`, because the normal installer needs admin rights)
+- [x] 1.2 Install GitHub CLI: `winget install --id GitHub.cli -e` (done 18 Nov)
+- [x] 1.3 Sign in to GitHub: `gh auth login` (done 18 Nov; commits use the GitHub "noreply" email)
 - [ ] 1.4 Install Docker Desktop: `winget install --id Docker.DockerDesktop -e`, then restart when it asks
 - [ ] 1.5 Copy `archive.zip` (GUIDE, 514 MB) from the laptop to a datasets folder on the PC (outside this repository), or download it again from Kaggle
 - [ ] 1.6 Tell Claude when 1.1 to 1.5 are done
@@ -31,7 +31,7 @@ Tick each step when it is done. "You" is the user. "Claude" drafts and explains;
 - [ ] 2.2 `docker compose up --build -d`; fix anything the first Docker build shows
 - [ ] 2.3 Create your admin: `docker compose exec api python -m app.cli create-admin`; sign in at http://localhost:8080 and add your authenticator app
 - [ ] 2.4 Look at every page. Say what to change: colours, wording, layout. Decide: Figma mock-ups or adjust the site directly
-- [ ] 2.5 Claude: `git init`, first commit (`.gitignore` and README are already in place), create the **private** repository `incident-grade-predictor` under your GitHub account, push. No Claude attribution.
+- [x] 2.5 (done 18 Nov, ahead of 2.1–2.4) Claude: `git init`, first commit (`.gitignore` and README are already in place), create the **private** repository `incident-grade-predictor` under your GitHub account, push. No Claude attribution.
 - [ ] 2.6 Commit `frontend/package-lock.json` after the first `npm install`
 
 ## Phase 3: the model (you run, Claude drafts, about 14 hours) — 23 Nov to 6 Dec
