@@ -36,7 +36,7 @@ Tick each step when it is done. "You" is the user. "Claude" drafts and explains;
 
 ## Phase 3: the model (you run, Claude drafts, about 14 hours) — 23 Nov to 6 Dec
 
-- [ ] 3.1 **First look.** Load a sample of `GUIDE_Train.csv`. Check columns, share of each grade. Verify two open questions: does `GUIDE_Test.csv` have `IncidentGrade`, and does every row of an incident carry the same grade?
+- [x] 3.1 **First look.** Load a sample of `GUIDE_Train.csv`. Check columns, share of each grade. Verify two open questions: does `GUIDE_Test.csv` have `IncidentGrade`, and does every row of an incident carry the same grade? Done in `notebooks/01_eda.ipynb`: yes, the test file has grades; yes, one grade per incident (an incident is `OrgId` + `IncidentId`).
 - [ ] 3.2 **Cleaning (your decisions).** Missing values, rows without a grade, duplicates, timestamps, column types
 - [ ] 3.3 **One row per incident.** Counts of alerts and evidence, categories, entity types, detectors, time of day, how common each scrambled ID is in the training data
 - [ ] 3.4 **Split by incident** into training, checking and held-back. The held-back part is the only source of demo alerts
