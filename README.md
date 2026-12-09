@@ -51,41 +51,57 @@ The dataset is not stored in this repository.
 
 | Part | Technology |
 |---|---|
-| API and syslog listener | Python, FastAPI |
+| API, syslog listener and web server | Python, FastAPI (one program) |
 | Web pages | React, TypeScript, Vite |
-| Database | PostgreSQL |
-| Model | scikit-learn with XGBoost or LightGBM (in progress) |
-| Running it | Docker Compose |
+| Database | SQLite (one file, `site.db`) |
+| Model | scikit-learn: logistic regression, SVM and random forest (in progress) |
 
-Versions are pinned to the latest stable releases as of 17 November 2026 (see `backend/requirements.txt`, `frontend/package.json` and the Dockerfiles).
+Versions are pinned to the latest stable releases as of 17 November 2026 (see `backend/requirements.txt` and `frontend/package.json`).
 
 ## Run it
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+You need **Python 3.13 or newer** and, once, **Node.js 22.12 or newer** to build the web pages.
 
-1. Copy `.env.example` to `.env` and fill in `APP_SECRET_KEY` and `POSTGRES_PASSWORD`. The file explains how.
-2. Start the site:
-
-   ```bash
-   docker compose up --build -d
-   ```
-
-3. Create the first admin. You type the password yourself; it is not shown or stored in plain text.
+1. Copy `.env.example` to `.env` and fill in `APP_SECRET_KEY`. The file explains how.
+2. Install the Python packages (once):
 
    ```bash
-   docker compose exec api python -m app.cli create-admin
+   cd backend
+   python -m venv .venv
+   .venv\Scripts\pip install -r requirements.txt
    ```
 
-4. Open <http://localhost:8080> and sign in. At the first sign-in you add an authenticator app.
-5. Send some demo alerts:
+3. Build the web pages (once, and again after changing anything in `frontend/`):
 
    ```bash
-   docker compose run --rm sender --synthetic 30
+   cd frontend
+   npm install
+   npm run build
    ```
 
-To stop: `docker compose down`.
+4. Create the first admin. You type the password yourself; it is not shown or stored in plain text.
 
-`--synthetic` sends made-up alerts for testing the site. They are not real data and are never used to train or judge the model.
+   ```bash
+   cd backend
+   .venv\Scripts\python -m app.cli create-admin
+   ```
+
+5. Start the site, then open <http://127.0.0.1:8080> and sign in. At the first sign-in you add an authenticator app.
+
+   ```bash
+   cd backend
+   .venv\Scripts\python -m app.serve
+   ```
+
+6. In a second window, send some demo alerts:
+
+   ```bash
+   python sender/send_alerts.py --synthetic 30
+   ```
+
+`Ctrl+C` stops the site. `--synthetic` sends made-up alerts for testing the site. They are not real data and are never used to train or judge the model.
+
+To work on the pages with live reload, run `npm run dev` in `frontend/` while the site runs, and open <http://127.0.0.1:5173>.
 
 ## Security
 
@@ -95,7 +111,8 @@ This is treated as a security product.
 - Sign-in needs a second step with an authenticator app.
 - An account locks for 15 minutes after 5 wrong attempts. An idle session signs out after 15 minutes.
 - Only an admin can create accounts. Admin pages are refused by the server for everyone else.
-- The website and the syslog listener answer on the local machine only, unless you change `BIND_ADDRESS`. They are not meant to face the internet.
+- The website and the syslog listener answer on the local machine only, unless you change `BIND_ADDRESS` or `SYSLOG_HOST`. They are not meant to face the internet.
+- Every response carries security headers (a strict Content Security Policy, no framing, no caching of pages), and large requests are refused.
 - Secrets live in `.env`, which Git ignores. No passwords, keys, datasets, log files or model files are committed.
 
 ## Tests
@@ -112,8 +129,8 @@ The tests cover sign-in, the authenticator step, lockout, roles, the queue order
 ## Folders
 
 ```
-backend/    API, sign-in, queue, syslog listener, tests
-frontend/   the web pages
+backend/    API, sign-in, queue, syslog listener, web server, tests
+frontend/   the web pages (built into frontend/dist, served by the backend)
 sender/     script that sends alerts over syslog
 notebooks/  the model work (data cleaning, training, evaluation)
 docs/       the project plan

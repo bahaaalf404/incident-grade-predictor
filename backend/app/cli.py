@@ -3,7 +3,7 @@
     python -m app.cli create-admin     create the first admin (you type the password)
     python -m app.cli reset-demo       delete every alert
 
-In Docker:  docker compose exec api python -m app.cli create-admin
+Run them from the backend folder, with the site's Python environment.
 """
 import getpass
 import sys
