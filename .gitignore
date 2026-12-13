@@ -9,7 +9,8 @@
 secrets/
 
 # --- Datasets and real logs: never commit ---
-data/
+data/*
+!data/README.md
 datasets/
 *.csv
 *.tsv
@@ -24,7 +25,8 @@ datasets/
 logs/
 
 # --- Trained model files: kept out of Git, rebuilt from the notebook ---
-models/
+models/*
+!models/README.md
 *.joblib
 *.pkl
 *.pickle

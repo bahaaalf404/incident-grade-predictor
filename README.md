@@ -132,7 +132,11 @@ The tests cover sign-in, the authenticator step, lockout, roles, the queue order
 backend/    API, sign-in, queue, syslog listener, web server, tests
 frontend/   the web pages (built into frontend/dist, served by the backend)
 sender/     script that sends alerts over syslog
-notebooks/  the model work (data cleaning, training, evaluation)
+notebooks/  the model work: 1.0 EDA and cleaning, 2.0 preprocessing, 3.0 models
+data/       the GUIDE data (not in Git): raw, interim, processed
+models/     the saved model (not in Git)
+reports/    figures for the slides and this README
+references/ data sources and papers
 docs/       the project plan
 ```
 

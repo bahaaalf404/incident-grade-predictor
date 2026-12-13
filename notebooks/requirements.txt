@@ -9,3 +9,8 @@ seaborn==0.13.2
 jupyterlab==4.6.6
 ipykernel
 nbconvert==7.17.2
+# Modelling, as in the course (added 2026-12-09)
+scikit-learn==1.9.1
+imbalanced-learn==0.14.2
+shap==0.54.1
+plotly==7.2.0

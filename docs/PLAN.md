@@ -1,13 +1,13 @@
 # Step-by-step plan
 
 Submission: **27 December 2026, 5:00 pm** (notebook + slides + working app). Presentations: 28 to 30 December, 15 minutes.
-First written 17 November 2026; rewritten 9 December 2026 for the final capstone guidelines.
+First written 17 November 2026; rewritten 9 December 2026 for the final capstone guidelines; notebook layout updated 14 December 2026.
 
 Tick each step when it is done. "You" is the user. "Claude" drafts and explains; you run, adjust and decide.
 
 ## What the course asks for
 
-- One complete notebook (the technical report) that follows the course's section list, well commented.
+- A complete notebook report (the technical report) that follows the course's section list, well commented. Split into three notebooks in the Cookiecutter Data Science layout (`notebooks/README.md`); whether one combined file is required is to be asked.
 - **At least three models**, one of them an **ensemble** and one a **support vector machine**. Each starts as a base version and is improved (GridSearch and other techniques). Compare the best versions and pick one.
 - The chosen model deployed as a working, easy-to-use application: this website.
 - Slides that tell the same story as the notebook.
@@ -20,7 +20,8 @@ Weekly targets from the instructors: week 1 clean the data and build and tune on
 - [x] Website written: sign-in with authenticator step, roles, queue, alert detail, overview, "How the model decides", admin pages, syslog listener (UDP and TCP), alert sender
 - [x] API tested: 31 automatic tests pass
 - [x] Git repository on GitHub (private) since 18 November 2026
-- [x] First look at the data: `notebooks/01_eda.ipynb` (Lightning Talk 2)
+- [x] First look at the data for Lightning Talk 2 (in Git history; removed on 14 December 2026, the whole process is redone)
+- [x] Cookiecutter Data Science folders and three outline notebooks (14 December 2026)
 - [x] Docker removed (9 December 2026). The site runs as one Python program with a SQLite file; the backend serves the built pages.
 - [ ] Trained model: **not started**. The site uses stand-in rules and says so on every page.
 
@@ -30,18 +31,19 @@ Weekly targets from the instructors: week 1 clean the data and build and tune on
 - [x] 1.2 Node.js (portable) and the web packages; `frontend/package-lock.json` created (9 Dec)
 - [ ] 1.3 `.env` from `.env.example`; build the pages; start the site; you create your admin and add your authenticator
 - [ ] 1.4 Look at every page. Say what to change: colours, wording, layout
-- [ ] 1.5 Copy the GUIDE dataset to `data/` on the host computer (outside Git)
+- [x] 1.5 GUIDE dataset in `data/raw/` on the host computer (outside Git)
 
 ## Phase 2: data and Model 1 (week 1)
 
 Course references are folders in the course repository.
 
-- [x] 2.1 **First look** (`notebooks/01_eda.ipynb`): test file has grades; one grade per incident (`OrgId` + `IncidentId`)
-- [ ] 2.2 **Cleaning (your decisions)**: rows without a grade, hidden placeholder IDs as missing, duplicates, timestamp, column types (`05-eda-for-modeling`, `02-python/06-eda-project`)
-- [ ] 2.3 **One row per incident**: counts of alerts and evidence, category and entity-type shares, detectors, time of day as a cyclical feature, how common each scrambled ID is (`06-feature-engineering`)
-- [ ] 2.4 **Split** the training file by incident into training and validation. `GUIDE_Test.csv` stays untouched as the unseen test set
+- [ ] 2.1 **Data overview and EDA of the evidence rows** (`1.0-eda-cleaning`): source, format, `.head()`/`.info()`/`.describe()`, distributions
+- [ ] 2.2 **Cleaning (your decisions)** (`1.0`): rows without a grade, hidden placeholder IDs as missing, duplicates, timestamp, column types, outliers (`05-eda-for-modeling`, `02-python/06-eda-project`)
+- [ ] 2.3 **Feature engineering part 1: one row per incident** (`1.0`): check one grade per incident (`OrgId` + `IncidentId`); counts of alerts and evidence, category and entity-type shares, first and last time; same steps on the test file; EDA on incidents; insights; save to `data/interim/` (`06-feature-engineering`)
+- [ ] 2.3b **Feature engineering part 2** (`2.0-preprocessing`): time of day as a cyclical feature, binning, power transforms, how common each scrambled ID is (learned on training data only)
+- [ ] 2.4 **Split** (`2.0`) the training file by incident into training and validation. `GUIDE_Test.csv` stays untouched as the unseen test set
 - [ ] 2.5 **Preprocessing pipeline**: scaling, encoding, class imbalance (class weights vs SMOTE), feature selection (`VarianceThreshold`, `SelectKBest`) (`13-gridsearch-pipelines`, `11-imbalanced-data`)
-- [ ] 2.6 **Model 1: logistic regression.** Base version first (the baseline), then `GridSearchCV` (`09-logistic-regression`, `10-classification-metrics`)
+- [ ] 2.6 **Model 1: logistic regression** (`3.0-modeling`). Base version first (the baseline), then `GridSearchCV` (`09-logistic-regression`, `10-classification-metrics`)
 
 ## Phase 3: Models 2 and 3, comparison (week 2)
 
