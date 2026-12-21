@@ -37,25 +37,25 @@ Weekly targets from the instructors: week 1 clean the data and build and tune on
 
 Course references are folders in the course repository.
 
-- [ ] 2.1 **Data overview and EDA of the evidence rows** (`1.0-eda-cleaning`): source, format, `.head()`/`.info()`/`.describe()`, distributions
-- [ ] 2.2 **Cleaning (your decisions)** (`1.0`): rows without a grade, hidden placeholder IDs as missing, duplicates, timestamp, column types, outliers (`05-eda-for-modeling`, `02-python/06-eda-project`)
-- [ ] 2.3 **Feature engineering part 1: one row per incident** (`1.0`): check one grade per incident (`OrgId` + `IncidentId`); counts of alerts and evidence, category and entity-type shares, first and last time; same steps on the test file; EDA on incidents; insights; save to `data/interim/` (`06-feature-engineering`)
-- [ ] 2.3b **Feature engineering part 2** (`2.0-preprocessing`): time of day as a cyclical feature, binning, power transforms, how common each scrambled ID is (learned on training data only)
-- [ ] 2.4 **Split** (`2.0`) the training file by incident into training and validation. `GUIDE_Test.csv` stays untouched as the unseen test set
-- [ ] 2.5 **Preprocessing pipeline**: scaling, encoding, class imbalance (class weights vs SMOTE), feature selection (`VarianceThreshold`, `SelectKBest`) (`13-gridsearch-pipelines`, `11-imbalanced-data`)
-- [ ] 2.6 **Model 1: logistic regression** (`3.0-modeling`). Base version first (the baseline), then `GridSearchCV` (`09-logistic-regression`, `10-classification-metrics`)
+- [x] 2.1 **Data overview and EDA of the evidence rows** (`1.0-eda-cleaning`): source, format, `.head()`/`.info()`/`.describe()`, distributions
+- [x] 2.2 **Cleaning (your decisions)** (`1.0`): rows without a grade, hidden placeholder IDs as missing, duplicates, timestamp, column types, outliers (`05-eda-for-modeling`, `02-python/06-eda-project`)
+- [x] 2.3 **Feature engineering part 1: one row per incident** (`1.0`): check one grade per incident (`OrgId` + `IncidentId`); counts of alerts and evidence, category and entity-type shares, first and last time; same steps on the test file; EDA on incidents; insights; save to `data/interim/` (`06-feature-engineering`)
+- [x] 2.3b **Feature engineering part 2** (`2.0-preprocessing`): time of day as a cyclical feature, binning, power transforms, how common each scrambled ID is (learned on training data only)
+- [x] 2.4 **Split** (`2.0`) the training file by incident into training and validation. `GUIDE_Test.csv` stays untouched as the unseen test set
+- [x] 2.5 **Preprocessing pipeline**: scaling, encoding, class imbalance (class weights vs SMOTE), feature selection (`VarianceThreshold`, `SelectKBest`) (`13-gridsearch-pipelines`, `11-imbalanced-data`)
+- [x] 2.6 **Model 1: logistic regression** (`3.0-modeling`). Base version first (the baseline), then `GridSearchCV` (`09-logistic-regression`, `10-classification-metrics`). Done: baseline 0.43, tuned 0.74 macro-F1
 
 ## Phase 3: Models 2 and 3, comparison (week 2)
 
-- [ ] 3.1 **Model 2: SVM.** `LinearSVC` on all incidents, or `SVC` with a kernel on a sample; then GridSearch (`17-svms`)
-- [ ] 3.2 **Model 3: ensemble.** `RandomForestClassifier`, tuned with `RandomizedSearchCV`; optionally voting or stacking (`15-ensembles-bagging-random-forests`)
-- [ ] 3.3 **Compare** the best version of each: macro-F1, recall on real attacks, overfitting check. Pick the final model
+- [x] 3.1 **Model 2: SVM.** `LinearSVC` on all incidents, or `SVC` with a kernel on a sample; then GridSearch (`17-svms`)
+- [x] 3.2 **Model 3: ensemble.** `RandomForestClassifier`, tuned with `RandomizedSearchCV`; optionally voting or stacking (`15-ensembles-bagging-random-forests`)
+- [x] 3.3 **Compare** the best version of each: macro-F1, recall on real attacks, overfitting check. Pick the final model. Chosen: tuned random forest, macro-F1 0.78, real attacks caught 70.5% (validation); with real-attack threshold 0.32: macro-F1 0.759, real attacks caught 81.1%
 
 ## Phase 4: final model and the site (week 3)
 
-- [ ] 4.1 **Evaluate on the unseen test set**; check the success criteria; table of mistakes in plain words
-- [ ] 4.2 **Explain** the final model: feature importance and SHAP (`16-model-explainability`)
-- [ ] 4.3 **Save** the model and its preparation steps as one file with `pickle` in `models/` (not committed)
+- [x] 4.1 **Evaluate on the unseen test set**; check the success criteria; table of mistakes in plain words. Done 20 Dec: test macro-F1 0.759, real attacks caught 81.1%, precision 53.5% (threshold 0.32); matches validation
+- [x] 4.2 **Explain** the final model: feature importance and SHAP (`16-model-explainability`)
+- [x] 4.3 **Save** the model and its preparation steps as one file with `pickle` in `models/` (not committed)
 - [ ] 4.4 **Export test incidents** to `data/held_back_alerts.jsonl` (not committed) in the shape the site expects
 - [ ] 4.5 Fix the alert fields in `backend/app/schemas.py`; add the real scorer in `backend/app/scoring.py` (the stand-in banner disappears by itself)
 - [ ] 4.6 Real factors and scores on "How the model decides"

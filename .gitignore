@@ -63,3 +63,6 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# JupyterLab language server (hover help) scratch files
+.virtual_documents/
