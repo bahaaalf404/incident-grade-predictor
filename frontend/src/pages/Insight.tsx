@@ -95,6 +95,16 @@ export function HowModelDecides() {
             Every alert gets a priority from 0 to 100. It is the model's estimated chance that the alert is a real attack. An
             alert with priority 80 is handled before one with priority 20.
           </p>
+          {data.threshold !== undefined && (
+            <>
+              <h3>When an alert is called a real attack</h3>
+              <p>
+                As soon as the chance of a real attack reaches {percent(data.threshold)}, even if another grade is a little more
+                likely. Missing a real attack costs far more than checking a false flag, so the model leans towards caution: it
+                catches about 8 in 10 real attacks, and about half of its real-attack flags turn out to be something else.
+              </p>
+            </>
+          )}
           <h3>What one alert is</h3>
           <p>Each alert in the queue is a group of related signals that a security tool has already joined into one case.</p>
         </Card>

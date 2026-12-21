@@ -1,14 +1,13 @@
 """Test setup: a throw-away SQLite database, no syslog listener."""
 import os
 import tempfile
-import time
 
 _tmp = tempfile.mkdtemp(prefix="igp-tests-")
 os.environ["DATABASE_URL"] = "sqlite:///" + os.path.join(_tmp, "test.db").replace("\\", "/")
-os.environ["APP_SECRET_KEY"] = "test-only-secret-key-that-is-long-enough-0123456789"
 os.environ["SYSLOG_ENABLED"] = "false"
+# The everyday tests use the stand-in rules; test_model_scorer.py loads the real model itself.
+os.environ["MODEL_PATH"] = os.path.join(_tmp, "no-model.pkl")
 
-import pyotp  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -40,14 +39,8 @@ def make_user(username: str, role: str = "analyst", **fields) -> None:
 
 
 def sign_in(client: TestClient, username: str, password: str = PASSWORD) -> dict:
-    """Full sign-in, adding an authenticator on the way. Returns headers for later requests."""
+    """Sign in with username and password. Returns headers for later requests."""
     response = client.post("/api/auth/login", json={"username": username, "password": password})
     assert response.status_code == 200, response.text
-    headers = {"X-CSRF-Token": response.json()["csrf"]}
-    assert response.json()["next"] == "enroll"
-    secret = client.get("/api/auth/totp/setup").json()["secret"]
-    code = pyotp.TOTP(secret).at(int(time.time()))
-    response = client.post("/api/auth/totp/enable", json={"code": code}, headers=headers)
-    assert response.status_code == 200, response.text
     assert response.json()["stage"] == "full"
-    return {"X-CSRF-Token": response.json()["csrf"], "secret": secret}
+    return {"X-CSRF-Token": response.json()["csrf"]}

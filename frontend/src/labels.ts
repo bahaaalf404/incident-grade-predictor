@@ -25,16 +25,30 @@ const FIELD_LABEL: Record<string, string> = {
   incident_id: 'Alert ID',
   category: 'Kind of alert',
   first_seen: 'First seen',
+  last_seen: 'Last seen',
+  org_id: 'Organisation (scrambled ID)',
+  detector_id: 'Detector (scrambled ID)',
+  alert_title_id: 'Alert title (scrambled ID)',
   alert_count: 'Related alerts',
   evidence_count: 'Pieces of evidence',
-  entity_types: 'What is involved',
-  mitre_techniques: 'Attack techniques (MITRE)',
-  detector_ids: 'Detectors that fired',
-  suspicion_level: 'Suspicion level',
-  last_verdict: "Security tool's verdict",
-  org_id: 'Organisation (scrambled ID)',
-  country_code: 'Country (scrambled ID)',
-  os_family: 'Operating system (scrambled ID)',
+  detector_count: 'Different detectors',
+  alert_title_count: 'Different alert titles',
+  category_count: 'Different kinds of alert',
+  entity_type_count: 'Different kinds of evidence',
+  device_count: 'Devices',
+  ip_count: 'IP addresses',
+  account_count: 'User accounts',
+  file_count: 'Files',
+  url_count: 'Web addresses',
+  email_count: 'Emails',
+  country_count: 'Countries',
+  impacted_share: 'Evidence marked as impacted',
+  mitre_share: 'Evidence with an attack technique (MITRE)',
+  suspicious_share: 'Evidence marked as suspicious',
+  malicious_share: 'Evidence judged malicious by the security tool',
+  threat_family_share: 'Evidence with a known threat family',
+  category_shares: 'Kinds of alert in the incident',
+  entity_type_shares: 'What is involved',
 };
 
 export function fieldLabel(key: string): string {
@@ -61,6 +75,19 @@ export function showValue(value: unknown): string {
   if (Array.isArray(value)) return value.length ? value.join(', ') : 'None';
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) return when(value);
   return String(value);
+}
+
+/** A share (0 to 1) as a percentage; a set of shares as "Name 50%, Other 25%", largest first. */
+export function showField(key: string, value: unknown): string {
+  if (key === 'category') return plainCategory(String(value));
+  if (key.endsWith('_share') && typeof value === 'number') return percent(value);
+  if (key.endsWith('_shares') && value && typeof value === 'object') {
+    const parts = Object.entries(value as Record<string, number>)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, share]) => `${plainCategory(name)} ${percent(share)}`);
+    return parts.length ? parts.join(', ') : 'None';
+  }
+  return showValue(value);
 }
 
 const ACTION_LABEL: Record<string, string> = {

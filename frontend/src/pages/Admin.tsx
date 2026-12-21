@@ -16,7 +16,6 @@ export function AdminUsers({ myId }: { myId: number }) {
   const [message, setMessage] = useState('');
   const [resetting, setResetting] = useState<UserRow | null>(null);
   const [newPassword, setNewPassword] = useState('');
-  const [resetCode, setResetCode] = useState(false);
 
   async function run(action: () => Promise<unknown>, done: string) {
     setFormError(null);
@@ -43,10 +42,9 @@ export function AdminUsers({ myId }: { myId: number }) {
     event.preventDefault();
     if (!resetting) return;
     await run(async () => {
-      await api.resetPassword(resetting.id, newPassword, resetCode);
+      await api.resetPassword(resetting.id, newPassword);
       setResetting(null);
       setNewPassword('');
-      setResetCode(false);
     }, 'Password reset. The user must change it at next sign-in.');
   }
 
@@ -68,7 +66,6 @@ export function AdminUsers({ myId }: { myId: number }) {
               <th>Username</th>
               <th>Role</th>
               <th>Status</th>
-              <th>Authenticator</th>
               <th>Last sign-in</th>
               <th>Actions</th>
             </tr>
@@ -85,7 +82,6 @@ export function AdminUsers({ myId }: { myId: number }) {
                   {!user.is_active ? 'Disabled' : user.locked ? 'Locked' : 'Active'}
                   {user.must_change_password && <span className="muted"> · temporary password</span>}
                 </td>
-                <td>{user.authenticator_set ? 'Set' : 'Not set yet'}</td>
                 <td>{when(user.last_login_at)}</td>
                 <td className="actions">
                   <button
@@ -121,10 +117,6 @@ export function AdminUsers({ myId }: { myId: number }) {
             <label>
               Temporary password (at least 12 characters)
               <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" minLength={12} required />
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={resetCode} onChange={(e) => setResetCode(e.target.checked)} />
-              Also remove their authenticator app (use this when they lost their phone)
             </label>
             <div className="row">
               <button className="primary">Reset password</button>

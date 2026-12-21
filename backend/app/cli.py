@@ -43,7 +43,7 @@ def create_admin() -> int:
         db.add(User(username=username, role=ROLE_ADMIN, password_hash=hash_password(password)))
         log_activity(db, "user_created", "setup command", f"{username} as admin")
         db.commit()
-    print(f"Admin '{username}' created. At first sign-in you will add an authenticator app.")
+    print(f"Admin '{username}' created.. Sign in with it at the site.")
     return 0
 
 

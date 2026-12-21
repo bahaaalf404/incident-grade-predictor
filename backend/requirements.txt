@@ -5,5 +5,9 @@ sqlalchemy==2.1.9
 pydantic==2.14.3
 pydantic-settings==2.16.3
 argon2-cffi==25.1.0
-pyotp==2.12.0
-cryptography==50.0.2
+# The trained model (same versions as notebooks/requirements.txt, so the saved file loads).
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.1
+pyarrow==26.0.1
+scikit-learn==1.9.1

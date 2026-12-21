@@ -6,7 +6,7 @@ import { AdminActivity, AdminConnector, AdminUsers } from './pages/Admin';
 import { AlertDetail } from './pages/AlertDetail';
 import { HowModelDecides, Overview } from './pages/Insight';
 import { Queue } from './pages/Queue';
-import { ChangePassword, SecondStep, SignIn } from './pages/SignIn';
+import { ChangePassword, SignIn } from './pages/SignIn';
 import { Link, navigate, usePath } from './router';
 
 type View = { kind: 'loading' } | { kind: 'signedOut'; notice?: string } | { kind: 'session'; me: Me };
@@ -47,7 +47,6 @@ export function App() {
   if (view.kind === 'signedOut') return <SignIn notice={view.notice} onDone={adoptSession} />;
 
   const { me } = view;
-  if (me.stage !== 'full') return <SecondStep me={me} onDone={adoptSession} onCancel={() => signOut()} />;
   if (me.must_change_password) return <ChangePassword forced onDone={refresh} />;
   return <Shell me={me} onSignOut={signOut} />;
 }

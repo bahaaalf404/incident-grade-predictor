@@ -1,4 +1,4 @@
-"""Sign-in: password, then authenticator code. Lockout after repeated wrong attempts."""
+"""Sign-in with username and password. Lockout after repeated wrong attempts."""
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -10,16 +10,15 @@ from ..db import get_db, utcnow
 from ..deps import (clear_session_cookie, client_ip, create_session, get_session,
                     require_full, set_session_cookie)
 from ..models import Session, User
-from ..schemas import ChangePasswordIn, CodeIn, LoginIn
-from ..security import (DUMMY_HASH, decrypt_secret, encrypt_secret, hash_password,
-                        new_totp_secret, password_problem, totp_uri, verify_password, verify_totp)
+from ..schemas import ChangePasswordIn, LoginIn
+from ..security import DUMMY_HASH, hash_password, password_problem, verify_password
 from ..services import log_activity
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 def _count_failure(db: DbSession, user: User, ip: str, what: str) -> None:
-    """Record a wrong password or code, and lock the account after too many."""
+    """Record a wrong password, and lock the account after too many."""
     settings = get_settings()
     user.failed_attempts += 1
     log_activity(db, what, user.username, ip=ip)
@@ -32,29 +31,10 @@ def _count_failure(db: DbSession, user: User, ip: str, what: str) -> None:
     db.commit()
 
 
-def _next_step(user: User) -> str:
-    return "totp" if user.totp_enabled else "enroll"
-
-
-def _finish_sign_in(db: DbSession, old: Session, response: Response, ip: str) -> dict:
-    """Second step passed: replace the half-way session with a full one (new cookie value)."""
-    user = old.user
-    db.delete(old)
-    session, token = create_session(db, user, "full")
-    user.failed_attempts = 0
-    user.locked_until = None
-    user.last_login_at = utcnow()
-    log_activity(db, "signed_in", user.username, ip=ip)
-    db.commit()
-    set_session_cookie(response, token)
-    return _me(session)
-
-
 def _me(session: Session) -> dict:
     user = session.user
     return {
         "stage": session.stage,
-        "next": None if session.stage == "full" else _next_step(user),
         "user": {"id": user.id, "username": user.username, "role": user.role},
         "must_change_password": user.must_change_password,
         "csrf": session.csrf_token,
@@ -88,7 +68,11 @@ def login(body: LoginIn, request: Request, response: Response, db: DbSession = D
         db.commit()
         raise HTTPException(401, "invalid_credentials")
 
-    session, token = create_session(db, user, "password")
+    session, token = create_session(db, user, "full")
+    user.failed_attempts = 0
+    user.locked_until = None
+    user.last_login_at = utcnow()
+    log_activity(db, "signed_in", user.username, ip=ip)
     db.commit()
     set_session_cookie(response, token)
     return _me(session)
@@ -97,51 +81,6 @@ def login(body: LoginIn, request: Request, response: Response, db: DbSession = D
 @router.get("/me")
 def me(session: Session = Depends(get_session)):
     return _me(session)
-
-
-@router.get("/totp/setup")
-def totp_setup(session: Session = Depends(get_session), db: DbSession = Depends(get_db)):
-    """First sign-in: give the user a secret to add to their authenticator app."""
-    user = session.user
-    if session.stage != "password" or user.totp_enabled:
-        raise HTTPException(409, "authenticator_already_set")
-    secret = decrypt_secret(user.totp_secret_enc) if user.totp_secret_enc else None
-    if secret is None:
-        secret = new_totp_secret()
-        user.totp_secret_enc = encrypt_secret(secret)
-        db.commit()
-    return {"secret": secret, "uri": totp_uri(secret, user.username)}
-
-
-def _check_code(db: DbSession, session: Session, code: str, ip: str) -> None:
-    user = session.user
-    secret = decrypt_secret(user.totp_secret_enc) if user.totp_secret_enc else None
-    step = verify_totp(secret, code, user.totp_last_step) if secret else None
-    if step is None:
-        _count_failure(db, user, ip, "code_failed")
-        raise HTTPException(401, "invalid_code")
-    user.totp_last_step = step
-
-
-@router.post("/totp/enable")
-def totp_enable(body: CodeIn, request: Request, response: Response,
-                session: Session = Depends(get_session), db: DbSession = Depends(get_db)):
-    user = session.user
-    if session.stage != "password" or user.totp_enabled:
-        raise HTTPException(409, "authenticator_already_set")
-    _check_code(db, session, body.code, client_ip(request))
-    user.totp_enabled = True
-    log_activity(db, "authenticator_added", user.username, ip=client_ip(request))
-    return _finish_sign_in(db, session, response, client_ip(request))
-
-
-@router.post("/totp/verify")
-def totp_verify(body: CodeIn, request: Request, response: Response,
-                session: Session = Depends(get_session), db: DbSession = Depends(get_db)):
-    if session.stage != "password" or not session.user.totp_enabled:
-        raise HTTPException(409, "not_expected")
-    _check_code(db, session, body.code, client_ip(request))
-    return _finish_sign_in(db, session, response, client_ip(request))
 
 
 @router.post("/change-password")

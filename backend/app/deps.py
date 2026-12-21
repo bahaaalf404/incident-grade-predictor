@@ -80,7 +80,7 @@ def get_session(request: Request, db: DbSession = Depends(get_db)) -> Session:
 
 
 def require_full(session: Session = Depends(get_session)) -> User:
-    """Password and authenticator step both done."""
+    """Signed in."""
     if session.stage != "full":
         raise HTTPException(401, "second_step_required")
     return session.user

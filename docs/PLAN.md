@@ -17,7 +17,7 @@ Weekly targets from the instructors: week 1 clean the data and build and tune on
 
 ## Where things stand
 
-- [x] Website written: sign-in with authenticator step, roles, queue, alert detail, overview, "How the model decides", admin pages, syslog listener (UDP and TCP), alert sender
+- [x] Website written: sign-in with username and password (authenticator step removed 21 Dec), roles, queue, alert detail, overview, "How the model decides", admin pages, syslog listener (UDP and TCP), alert sender
 - [x] API tested: 31 automatic tests pass
 - [x] Git repository on GitHub (private) since 18 November 2026
 - [x] First look at the data for Lightning Talk 2 (in Git history; removed on 14 December 2026, the whole process is redone)
@@ -29,7 +29,7 @@ Weekly targets from the instructors: week 1 clean the data and build and tune on
 
 - [x] 1.1 Git and GitHub CLI, sign in, first push (18 Nov)
 - [x] 1.2 Node.js (portable) and the web packages; `frontend/package-lock.json` created (9 Dec)
-- [ ] 1.3 `.env` from `.env.example`; build the pages; start the site; you create your admin and add your authenticator
+- [ ] 1.3 `.env` from `.env.example`; build the pages; start the site; you create your admin
 - [ ] 1.4 Look at every page. Say what to change: colours, wording, layout
 - [x] 1.5 GUIDE dataset in `data/raw/` on the host computer (outside Git)
 
@@ -56,11 +56,11 @@ Course references are folders in the course repository.
 - [x] 4.1 **Evaluate on the unseen test set**; check the success criteria; table of mistakes in plain words. Done 20 Dec: test macro-F1 0.759, real attacks caught 81.1%, precision 53.5% (threshold 0.32); matches validation
 - [x] 4.2 **Explain** the final model: feature importance and SHAP (`16-model-explainability`)
 - [x] 4.3 **Save** the model and its preparation steps as one file with `pickle` in `models/` (not committed)
-- [ ] 4.4 **Export test incidents** to `data/held_back_alerts.jsonl` (not committed) in the shape the site expects
-- [ ] 4.5 Fix the alert fields in `backend/app/schemas.py`; add the real scorer in `backend/app/scoring.py` (the stand-in banner disappears by itself)
-- [ ] 4.6 Real factors and scores on "How the model decides"
-- [ ] 4.7 Replay test incidents: `python sender/send_alerts.py --file data/held_back_alerts.jsonl`
-- [ ] 4.8 Check that the site's "model agreed" figure is in line with the notebook's numbers
+- [x] 4.4 **Export test incidents** to `data/held_back_alerts.jsonl` (not committed) in the shape the site expects
+- [x] 4.5 Fix the alert fields in `backend/app/schemas.py`; add the real scorer in `backend/app/scoring.py` (the stand-in banner disappears by itself)
+- [x] 4.6 Real factors and scores on "How the model decides"
+- [x] 4.7 Replay test incidents: `python sender/send_alerts.py --file data/held_back_alerts.jsonl`. Done 21 Dec: 500 held-back incidents replayed over syslog (TCP)
+- [x] 4.8 Check that the site's "model agreed" figure is in line with the notebook's numbers. Done 21 Dec: site grades identical to the notebook for all 500; vs real grades: 77.6% agree, macro-F1 0.766, 87% of real attacks caught, precision 0.53 (notebook test: 0.759, 81%, 0.535)
 
 ## Phase 5: finish and harden
 
@@ -88,7 +88,7 @@ The models, the notebook, the queue, sign-in and the sender are never cut.
 2. Charts on the Overview page (plain counts stay)
 3. TCP syslog (UDP stays)
 4. Reset-demo-data button (a command does it instead)
-5. Authenticator step, only as a last resort and only with your yes
+5. ~~Authenticator step~~: removed on 21 December at your request
 
 ## Decisions used so far (say if any should change)
 

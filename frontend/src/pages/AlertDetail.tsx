@@ -4,7 +4,7 @@ import type { FormEvent } from 'react';
 import { api } from '../api';
 import type { Grade } from '../api';
 import { Bar, Card, ErrorNote, GradeBadge, useLoad } from '../components';
-import { fieldLabel, GRADE_CLASS, GRADE_LABEL, GRADE_MEANING, GRADES, percent, plainCategory, showValue, when } from '../labels';
+import { fieldLabel, GRADE_CLASS, GRADE_LABEL, GRADE_MEANING, GRADES, percent, plainCategory, showField, when } from '../labels';
 import { Link } from '../router';
 
 export function AlertDetail({ id }: { id: number }) {
@@ -132,7 +132,7 @@ export function AlertDetail({ id }: { id: number }) {
           {Object.entries(alert.payload).map(([key, value]) => (
             <div key={key}>
               <dt>{fieldLabel(key)}</dt>
-              <dd>{key === 'category' ? plainCategory(String(value)) : showValue(value)}</dd>
+              <dd>{showField(key, value)}</dd>
             </div>
           ))}
         </dl>

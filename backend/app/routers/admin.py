@@ -24,7 +24,7 @@ def _iso(value):
 def user_out(user: User) -> dict:
     return {
         "id": user.id, "username": user.username, "role": user.role,
-        "is_active": user.is_active, "authenticator_set": user.totp_enabled,
+        "is_active": user.is_active,
         "must_change_password": user.must_change_password,
         "locked": bool(user.locked_until and user.locked_until > utcnow()),
         "created_at": _iso(user.created_at), "last_login_at": _iso(user.last_login_at),
@@ -105,10 +105,6 @@ def reset_password(user_id: int, body: ResetPasswordIn, request: Request,
     user.failed_attempts = 0
     user.locked_until = None
     detail = user.username
-    if body.reset_authenticator:
-        user.totp_enabled = False
-        user.totp_secret_enc = None
-        detail += " (authenticator reset too)"
     if user.id != admin.id:
         db.execute(delete(Session).where(Session.user_id == user.id))
     log_activity(db, "password_reset", admin.username, detail, client_ip(request))

@@ -14,9 +14,6 @@ class Settings(BaseSettings):
     # One SQLite file in the repository root. Git ignores *.db files.
     database_url: str = "sqlite:///" + (ROOT / "site.db").as_posix()
 
-    # Protects authenticator secrets stored in the database. Must be long and random.
-    app_secret_key: str = ""
-
     # Where the website answers. 127.0.0.1 = this computer only (the safe default).
     bind_address: str = "127.0.0.1"
     web_port: int = 8080
@@ -40,7 +37,9 @@ class Settings(BaseSettings):
     # Largest request body the API accepts (forms and JSON only, so small is enough).
     max_body_bytes: int = 65536
 
-    totp_issuer: str = "Incident Grade Predictor"
+    # The trained model saved by notebook 3.0. If the file is missing, the site uses
+    # stand-in rules and says so on every page.
+    model_path: Path = ROOT / "models" / "incident_grade_rf.pkl"
 
 
 @lru_cache

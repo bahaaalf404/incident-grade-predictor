@@ -5,7 +5,6 @@ export type Role = 'analyst' | 'admin';
 
 export interface Me {
   stage: 'password' | 'full';
-  next: 'totp' | 'enroll' | null;
   user: { id: number; username: string; role: Role };
   must_change_password: boolean;
   csrf: string;
@@ -53,6 +52,7 @@ export interface ModelInfo {
   is_placeholder: boolean;
   trained_on: string | null;
   metrics: Record<string, number> | null;
+  threshold?: number;
   factors: { label: string; weight: number; note: string }[];
 }
 
@@ -61,7 +61,6 @@ export interface UserRow {
   username: string;
   role: Role;
   is_active: boolean;
-  authenticator_set: boolean;
   must_change_password: boolean;
   locked: boolean;
   created_at: string;
@@ -158,10 +157,9 @@ const MESSAGES: Record<string, string> = {
   network: 'The site could not be reached. Check that it is running and try again.',
   invalid_credentials: 'The username or password is not correct.',
   account_locked: 'This account is locked after too many wrong attempts. Wait 15 minutes or ask the admin.',
-  invalid_code: 'That code is not correct. Wait for a new code in your authenticator app and try again.',
   not_signed_in: 'Please sign in.',
   session_expired: 'You were signed out. Please sign in again.',
-  second_step_required: 'Please finish signing in with your authenticator code.',
+  second_step_required: 'Please sign in again.',
   csrf_failed: 'The page is out of date. Reload it and try again.',
   password_change_required: 'Choose a new password before you continue.',
   password_too_short: 'Use at least 12 characters.',
@@ -176,7 +174,6 @@ const MESSAGES: Record<string, string> = {
   already_closed: 'This alert is already closed.',
   not_found: 'That item does not exist.',
   confirmation_required: 'Type RESET to confirm.',
-  authenticator_already_set: 'An authenticator app is already set for this account.',
   invalid_input: 'Something in the form is not valid. Check it and try again.',
 };
 
@@ -189,9 +186,6 @@ export const api = {
   me: () => request<Me>('GET', '/auth/me', undefined, { quiet: true }),
   login: (username: string, password: string) =>
     request<Me>('POST', '/auth/login', { username, password }, { quiet: true }),
-  totpSetup: () => request<{ secret: string; uri: string }>('GET', '/auth/totp/setup'),
-  totpEnable: (code: string) => request<Me>('POST', '/auth/totp/enable', { code }),
-  totpVerify: (code: string) => request<Me>('POST', '/auth/totp/verify', { code }),
   changePassword: (current_password: string, new_password: string) =>
     request<{ ok: boolean }>('POST', '/auth/change-password', { current_password, new_password }),
   logout: () => request<{ ok: boolean }>('POST', '/auth/logout', undefined, { quiet: true }),
@@ -211,8 +205,8 @@ export const api = {
     request<UserRow>('POST', '/admin/users', { username, role, password }),
   updateUser: (id: number, change: { role?: Role; is_active?: boolean }) =>
     request<UserRow>('PATCH', `/admin/users/${id}`, change),
-  resetPassword: (id: number, new_password: string, reset_authenticator: boolean) =>
-    request<UserRow>('POST', `/admin/users/${id}/reset-password`, { new_password, reset_authenticator }),
+  resetPassword: (id: number, new_password: string) =>
+    request<UserRow>('POST', `/admin/users/${id}/reset-password`, { new_password }),
   connector: (background = false) => request<Connector>('GET', '/admin/connector', undefined, { background }),
   resetDemo: (confirm: string) => request<{ removed: number }>('POST', '/admin/demo/reset', { confirm }),
   activity: (offset: number) =>

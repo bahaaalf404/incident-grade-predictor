@@ -107,8 +107,8 @@ def test_admin_manages_users(client):
                             json={"is_active": True, "role": "admin"})
     assert promoted.json()["role"] == "admin"
     reset = client.post(f"/api/admin/users/{sara['id']}/reset-password", headers=headers,
-                        json={"new_password": "another temp pass 9", "reset_authenticator": True})
-    assert reset.status_code == 200 and reset.json()["authenticator_set"] is False
+                        json={"new_password": "another temp pass 9"})
+    assert reset.status_code == 200
 
 
 def test_the_only_admin_cannot_be_removed(client):

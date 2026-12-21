@@ -32,7 +32,13 @@ CATEGORIES = [
     "UnwantedSoftware", "Exploit",
 ]
 ENTITY_TYPES = ["User", "Ip", "Machine", "File", "Process", "Url", "MailMessage", "CloudApplication"]
-TECHNIQUES = ["T1078", "T1566", "T1059", "T1110", "T1021", "T1486", "T1041", "T1087", "T1105"]
+
+
+def _shares(rng: random.Random, names: list[str]) -> dict:
+    """Random shares that add up to 1."""
+    weights = [rng.random() for _ in names]
+    total = sum(weights)
+    return {name: round(w / total, 4) for name, w in zip(names, weights)}
 
 
 def synthetic_alerts(count: int, seed: int):
@@ -41,18 +47,31 @@ def synthetic_alerts(count: int, seed: int):
     now = datetime.now(UTC)
     run = now.strftime("%H%M%S")
     for number in range(1, count + 1):
+        category = rng.choice(CATEGORIES)
+        alerts = max(1, int(rng.expovariate(0.6)))
+        evidence = max(alerts, int(rng.expovariate(0.25)))
+        entities = sorted(rng.sample(ENTITY_TYPES, rng.randint(1, 4)))
+        first = now - timedelta(minutes=rng.randint(1, 600))
         yield {
             "incident_id": f"demo-{run}-{seed}-{number:04d}",
-            "category": rng.choice(CATEGORIES),
-            "first_seen": (now - timedelta(minutes=rng.randint(1, 600))).isoformat(timespec="seconds"),
+            "category": category,
+            "first_seen": first.isoformat(timespec="seconds"),
+            "last_seen": (first + timedelta(minutes=rng.randint(0, 90))).isoformat(timespec="seconds"),
             "org_id": rng.randint(0, 500),
-            "alert_count": max(1, int(rng.expovariate(0.6))),
-            "evidence_count": max(1, int(rng.expovariate(0.25))),
-            "detector_ids": sorted(rng.sample(range(0, 9000), rng.randint(1, 3))),
-            "entity_types": sorted(rng.sample(ENTITY_TYPES, rng.randint(1, 4))),
-            "mitre_techniques": sorted(rng.sample(TECHNIQUES, rng.randint(0, 3))),
-            "suspicion_level": rng.choice([None, None, "Suspicious"]),
-            "last_verdict": rng.choice([None, None, "Suspicious", "Malicious", "NoThreatsFound"]),
+            "detector_id": rng.randint(0, 9000),
+            "alert_title_id": rng.randint(0, 50000),
+            "alert_count": alerts,
+            "evidence_count": evidence,
+            "detector_count": rng.randint(1, alerts),
+            "alert_title_count": rng.randint(1, alerts),
+            "entity_type_count": len(entities),
+            "device_count": rng.randint(0, 2),
+            "ip_count": rng.randint(0, 3),
+            "account_count": rng.randint(0, 2),
+            "suspicious_share": rng.choice([0.0, 0.0, round(rng.random(), 2)]),
+            "malicious_share": rng.choice([0.0, 0.0, 0.0, round(rng.random(), 2)]),
+            "category_shares": {category: 1.0},
+            "entity_type_shares": _shares(rng, entities),
         }
 
 

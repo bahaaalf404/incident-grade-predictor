@@ -1,7 +1,6 @@
-// Sign-in: password first, then the authenticator code. Also the forced password change.
-import { useEffect, useState } from 'react';
+// Sign-in with username and password. Also the forced password change.
+import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
 import { api, setCsrf } from '../api';
 import type { Me } from '../api';
 import { ErrorNote } from '../components';
@@ -58,87 +57,9 @@ export function SignIn({ notice, onDone }: { notice?: string; onDone: (me: Me) =
         </label>
         <ErrorNote error={error} />
         <button className="primary wide" disabled={busy}>
-          {busy ? 'Checking…' : 'Continue'}
-        </button>
-      </form>
-    </Frame>
-  );
-}
-
-export function SecondStep({ me, onDone, onCancel }: { me: Me; onDone: (me: Me) => void; onCancel: () => void }) {
-  const enrolling = me.next === 'enroll';
-  const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
-  const [code, setCode] = useState('');
-  const [error, setError] = useState<unknown>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (enrolling) api.totpSetup().then(setSetup, setError);
-  }, [enrolling]);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const next = enrolling ? await api.totpEnable(code) : await api.totpVerify(code);
-      setCsrf(next.csrf);
-      onDone(next);
-    } catch (problem) {
-      setError(problem);
-      setCode('');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Frame title={enrolling ? 'Add your authenticator app' : 'Enter your code'}>
-      {enrolling ? (
-        <>
-          <p>
-            This site asks for a second step at every sign-in. Open an authenticator app on your phone (for example
-            Microsoft Authenticator or Google Authenticator) and scan this square.
-          </p>
-          {setup ? (
-            <div className="qr">
-              <QRCodeSVG value={setup.uri} size={176} marginSize={2} />
-              <p className="muted">
-                Cannot scan? Type this key into the app instead:
-                <br />
-                <code>{setup.secret}</code>
-              </p>
-            </div>
-          ) : (
-            !error && <p className="muted">Preparing…</p>
-          )}
-        </>
-      ) : (
-        <p>
-          Open your authenticator app and type the 6-digit code for <strong>{me.user.username}</strong>.
-        </p>
-      )}
-      <form onSubmit={submit}>
-        <label>
-          6-digit code
-          <input
-            className="code"
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            autoFocus
-            required
-          />
-        </label>
-        <ErrorNote error={error} />
-        <button className="primary wide" disabled={busy || code.length !== 6}>
           {busy ? 'Checking…' : 'Sign in'}
         </button>
       </form>
-      <button className="link" onClick={onCancel}>
-        Use a different account
-      </button>
     </Frame>
   );
 }

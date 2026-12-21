@@ -1,21 +1,14 @@
-"""Passwords, session tokens and authenticator codes.
+"""Passwords and session tokens.
 
-Everything here uses established libraries (argon2-cffi, pyotp, cryptography).
-No home-made cryptography.
+Passwords are hashed with an established library (argon2-cffi). No home-made cryptography.
 """
-import base64
 import hashlib
 import hmac
 import re
 import secrets
-import time
 
-import pyotp
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
-from cryptography.fernet import Fernet, InvalidToken
-
-from .config import get_settings
 
 _hasher = PasswordHasher()  # Argon2id with the library's recommended settings
 
@@ -60,45 +53,3 @@ def token_hash(token: str) -> str:
 
 def same(a: str, b: str) -> bool:
     return hmac.compare_digest(a.encode("utf-8"), b.encode("utf-8"))
-
-
-def _fernet() -> Fernet:
-    key = hashlib.sha256(get_settings().app_secret_key.encode("utf-8")).digest()
-    return Fernet(base64.urlsafe_b64encode(key))
-
-
-def encrypt_secret(value: str) -> str:
-    return _fernet().encrypt(value.encode("utf-8")).decode("ascii")
-
-
-def decrypt_secret(value: str) -> str | None:
-    try:
-        return _fernet().decrypt(value.encode("ascii")).decode("utf-8")
-    except (InvalidToken, ValueError):
-        return None
-
-
-def new_totp_secret() -> str:
-    return pyotp.random_base32()
-
-
-def totp_uri(secret: str, username: str) -> str:
-    return pyotp.TOTP(secret).provisioning_uri(name=username, issuer_name=get_settings().totp_issuer)
-
-
-def verify_totp(secret: str, code: str, last_step: int) -> int | None:
-    """Check a 6-digit authenticator code.
-
-    Accepts the current 30-second step and one step either side (clock drift).
-    A code can be used only once: the step must be later than the last accepted one.
-    Returns the accepted step, or None.
-    """
-    code = code.strip().replace(" ", "")
-    if not re.fullmatch(r"\d{6}", code):
-        return None
-    totp = pyotp.TOTP(secret)
-    current = int(time.time()) // 30
-    for step in (current, current - 1, current + 1):
-        if step > last_step and same(totp.at(step * 30), code):
-            return step
-    return None
