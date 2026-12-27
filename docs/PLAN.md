@@ -69,13 +69,13 @@ Course references are folders in the course repository.
 - [ ] 5.2 Security pass: admin pages as an analyst, wrong passwords, expired session, bad syslog messages
 - [ ] 5.3 Update tests for the real model
 - [ ] 5.4 Remote access for the demo: the site reachable from the presentation laptop through a private remote-access tool, never the open internet; firewall allows the web port only from that tool
-- [ ] 5.5 Secrets check of the whole Git history; make the repository **public**
+- [x] 5.5 Secrets check of the whole Git history; make the repository **public**
 - [x] 5.6 README: final numbers and two screenshots
 
 ## Phase 6: hand-in and presentation
 
 - [x] 6.1 Notebook complete: every section of the course guideline, comments, runs end to end
-- [ ] 6.2 Slides: introduction, problem, data, EDA, approach, one slide per model (best version vs base), comparison, conclusion
+- [x] 6.2 Slides: introduction, problem, data, EDA, approach, one slide per model (best version vs base), comparison, conclusion
 - [ ] 6.3 Record a backup video of the demo
 - [ ] 6.4 Full rehearsal from the presentation laptop
 - [ ] 6.5 Submit by 28 December, 5:00 pm
