@@ -1,4 +1,8 @@
-"""Sign-in with username and password. Lockout after repeated wrong attempts."""
+"""Sign-in with username and password. Lockout after repeated wrong attempts.
+
+For a demo at home, one account can sign in without a password (AUTO_SIGN_IN_USER in .env).
+"""
+import ipaddress
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -73,6 +77,52 @@ def login(body: LoginIn, request: Request, response: Response, db: DbSession = D
     user.locked_until = None
     user.last_login_at = utcnow()
     log_activity(db, "signed_in", user.username, ip=ip)
+    db.commit()
+    set_session_cookie(response, token)
+    return _me(session)
+
+
+def _is_local(ip: str) -> bool:
+    """True for this computer and private (home or office) addresses, never for internet ones."""
+    try:
+        address = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    address = getattr(address, "ipv4_mapped", None) or address
+    return address.is_loopback or address.is_private
+
+
+# Added by tunnels and hosting services. With one of these, the address we see may be the
+# service's own, not the visitor's, so it can't prove the visitor is on the local network.
+FORWARDING_HEADERS = ("forwarded", "x-forwarded-for", "x-real-ip", "cf-connecting-ip")
+
+
+def _auto_sign_in_allowed(request: Request) -> bool:
+    if any(name in request.headers for name in FORWARDING_HEADERS):
+        return False
+    return bool(get_settings().auto_sign_in_user.strip()) and _is_local(client_ip(request))
+
+
+@router.get("/options")
+def options(request: Request):
+    """Tells the sign-in page whether to offer sign-in without a password."""
+    return {"auto_sign_in": _auto_sign_in_allowed(request)}
+
+
+@router.post("/auto")
+def auto_sign_in(request: Request, response: Response, db: DbSession = Depends(get_db)):
+    """Sign in the demo account without a password. Off unless AUTO_SIGN_IN_USER is set."""
+    username = get_settings().auto_sign_in_user.strip().lower()
+    ip = client_ip(request)
+    # The custom header stops other websites from calling this through the visitor's browser.
+    if not _auto_sign_in_allowed(request) or request.headers.get("x-auto-sign-in") != "1":
+        raise HTTPException(404, "not_found")
+    user = db.scalar(select(User).where(User.username == username))
+    if user is None or not user.is_active:
+        raise HTTPException(404, "not_found")
+    session, token = create_session(db, user, "full")
+    user.last_login_at = utcnow()
+    log_activity(db, "signed_in", user.username, "without a password", ip)
     db.commit()
     set_session_cookie(response, token)
     return _me(session)

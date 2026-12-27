@@ -1,13 +1,13 @@
 # Step-by-step plan
 
-Submission: **27 December 2026, 5:00 pm** (notebook + slides + working app). Presentations: 28 to 30 December, 15 minutes.
+Submission: **28 December 2026, 5:00 pm** (notebook + slides + working app). Presentations: 28 to 30 December, 15 minutes.
 First written 17 November 2026; rewritten 9 December 2026 for the final capstone guidelines; notebook layout updated 14 December 2026.
 
-Tick each step when it is done. "You" is the user. "Claude" drafts and explains; you run, adjust and decide.
+Tick each step when it is done.
 
 ## What the course asks for
 
-- A complete notebook report (the technical report) that follows the course's section list, well commented. Split into three notebooks in the Cookiecutter Data Science layout (`notebooks/README.md`); whether one combined file is required is to be asked.
+- A complete notebook report (the technical report) that follows the course's section list, well commented. One combined file is required (`notebooks/full-notebook.ipynb`); the three working notebooks stay in the Cookiecutter Data Science layout (`notebooks/README.md`).
 - **At least three models**, one of them an **ensemble** and one a **support vector machine**. Each starts as a base version and is improved (GridSearch and other techniques). Compare the best versions and pick one.
 - The chosen model deployed as a working, easy-to-use application: this website.
 - Slides that tell the same story as the notebook.
@@ -18,18 +18,18 @@ Weekly targets from the instructors: week 1 clean the data and build and tune on
 ## Where things stand
 
 - [x] Website written: sign-in with username and password (authenticator step removed 21 Dec), roles, queue, alert detail, overview, "How the model decides", admin pages, syslog listener (UDP and TCP), alert sender
-- [x] API tested: 31 automatic tests pass
+- [x] API tested: 49 automatic tests pass
 - [x] Git repository on GitHub (private) since 18 November 2026
 - [x] First look at the data for Lightning Talk 2 (in Git history; removed on 14 December 2026, the whole process is redone)
 - [x] Cookiecutter Data Science folders and three outline notebooks (14 December 2026)
 - [x] Docker removed (9 December 2026). The site runs as one Python program with a SQLite file; the backend serves the built pages.
-- [ ] Trained model: **not started**. The site uses stand-in rules and says so on every page.
+- [x] Trained model connected to the site (21 December 2026)
 
-## Phase 1: run the site on the host computer (Claude, you check)
+## Phase 1: run the site on the host computer
 
 - [x] 1.1 Git and GitHub CLI, sign in, first push (18 Nov)
 - [x] 1.2 Node.js (portable) and the web packages; `frontend/package-lock.json` created (9 Dec)
-- [ ] 1.3 `.env` from `.env.example`; build the pages; start the site; you create your admin
+- [x] 1.3 `.env` from `.env.example`; build the pages; start the site; create the admin
 - [ ] 1.4 Look at every page. Say what to change: colours, wording, layout
 - [x] 1.5 GUIDE dataset in `data/raw/` on the host computer (outside Git)
 
@@ -48,7 +48,8 @@ Course references are folders in the course repository.
 ## Phase 3: Models 2 and 3, comparison (week 2)
 
 - [x] 3.1 **Model 2: SVM.** `LinearSVC` on all incidents, or `SVC` with a kernel on a sample; then GridSearch (`17-svms`)
-- [x] 3.2 **Model 3: ensemble.** `RandomForestClassifier`, tuned with `RandomizedSearchCV`; optionally voting or stacking (`15-ensembles-bagging-random-forests`)
+- [x] 3.2 **Model 3: ensemble.** `RandomForestClassifier`, tuned with `GridSearchCV`; optionally voting or stacking (`15-ensembles-bagging-random-forests`)
+- [x] 3.2b **Model 4: neural network** (Keras), tuned with a grid of 48 settings
 - [x] 3.3 **Compare** the best version of each: macro-F1, recall on real attacks, overfitting check. Pick the final model. Chosen: tuned random forest, macro-F1 0.78, real attacks caught 70.5% (validation); with real-attack threshold 0.32: macro-F1 0.759, real attacks caught 81.1%
 
 ## Phase 4: final model and the site (week 3)
@@ -68,16 +69,16 @@ Course references are folders in the course repository.
 - [ ] 5.2 Security pass: admin pages as an analyst, wrong passwords, expired session, bad syslog messages
 - [ ] 5.3 Update tests for the real model
 - [ ] 5.4 Remote access for the demo: the site reachable from the presentation laptop through a private remote-access tool, never the open internet; firewall allows the web port only from that tool
-- [ ] 5.5 Secrets check of the whole Git history; you approve; make the repository **public**
-- [ ] 5.6 README: final numbers and two screenshots
+- [ ] 5.5 Secrets check of the whole Git history; make the repository **public**
+- [x] 5.6 README: final numbers and two screenshots
 
 ## Phase 6: hand-in and presentation
 
-- [ ] 6.1 Notebook complete: every section of the course guideline, comments, runs end to end
+- [x] 6.1 Notebook complete: every section of the course guideline, comments, runs end to end
 - [ ] 6.2 Slides: introduction, problem, data, EDA, approach, one slide per model (best version vs base), comparison, conclusion
 - [ ] 6.3 Record a backup video of the demo
 - [ ] 6.4 Full rehearsal from the presentation laptop
-- [ ] 6.5 Submit by 27 December, 5:00 pm
+- [ ] 6.5 Submit by 28 December, 5:00 pm
 - [ ] 6.6 Demo script: reset demo data, start sender, open top alert, record verdict, show overview
 
 ## If time runs short, cut in this order
@@ -88,7 +89,7 @@ The models, the notebook, the queue, sign-in and the sender are never cut.
 2. Charts on the Overview page (plain counts stay)
 3. TCP syslog (UDP stays)
 4. Reset-demo-data button (a command does it instead)
-5. ~~Authenticator step~~: removed on 21 December at your request
+5. ~~Authenticator step~~: removed on 21 December
 
 ## Decisions used so far (say if any should change)
 
@@ -97,7 +98,7 @@ The models, the notebook, the queue, sign-in and the sender are never cut.
 | One queue item | One GUIDE incident (a group of related alerts) |
 | Word on the site | "Alert" |
 | Grades | Real attack (TruePositive), Harmless (BenignPositive), False alarm (FalsePositive) |
-| Models | Logistic regression, SVM, random forest (course libraries only) |
+| Models | Logistic regression, SVM, random forest, neural network (course libraries only) |
 | Unseen test data | `GUIDE_Test.csv` |
 | Lockout | 15 minutes after 5 wrong attempts |
 | Idle sign-out | 15 minutes |

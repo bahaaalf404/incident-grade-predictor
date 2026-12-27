@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import get_settings
 from .db import Base, engine
+from .demo_seed import seed_demo
 from .routers import admin, alerts, auth
 from .scoring import get_scorer
 from .services import ingest_from_listener
@@ -29,6 +30,7 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     Base.metadata.create_all(engine)
     get_scorer()  # load the trained model now, not on the first alert
+    seed_demo()
     app.state.syslog = None
     if settings.syslog_enabled:
         server = SyslogServer(settings.syslog_host, settings.syslog_port,

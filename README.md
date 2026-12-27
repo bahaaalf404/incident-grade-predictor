@@ -6,7 +6,32 @@ Security teams receive far more alerts than they can check, and most of them tur
 
 It is a capstone project for a data science bootcamp.
 
-> **Status:** the website and the trained model are connected. On 303,220 incidents it never saw, the model catches 81% of real attacks with a macro-F1 of 0.76 (notebook `3.0-modeling`). The model file is not in Git: without it, the site falls back to simple stand-in rules and says so on every page.
+**Read the whole analysis in one file: [`notebooks/full-notebook.ipynb`](notebooks/full-notebook.ipynb)** (the technical report).
+
+![The alert queue, with the most likely real attacks at the top](reports/figures/app-queue.png)
+
+## Results
+
+Final model: a **random forest** that calls an incident a real attack when its chance is at least 32%. Measured once, on 303,220 incidents it never saw:
+
+| Measure | Target | Result |
+|---|---|---|
+| Macro-F1 (the three grades count equally) | at least 0.75 | **0.759** |
+| Real attacks caught (recall) | at least 80% | **81.1%** |
+| Right when it says "real attack" (precision) | none set | 53.5% |
+
+The price of catching 8 in 10 real attacks is that almost half of the "real attack" grades are wrong, so a person always makes the final decision.
+
+Four models were tuned with grid search and compared on 141,422 validation incidents:
+
+| Model | Macro-F1 | Real attacks caught |
+|---|---|---|
+| Logistic regression | 0.743 | 70% |
+| Support vector machine (curved, RBF) | 0.770 | 60% |
+| **Random forest (chosen)** | **0.780** | **71%** |
+| Neural network (Keras) | 0.780 | 57% |
+
+The model file is not in Git: without it, the site falls back to simple stand-in rules and says so on every page.
 
 ## What it does
 
@@ -21,6 +46,8 @@ It is a capstone project for a data science bootcamp.
 
 3. **Shows a queue.** One list, most likely real attack first.
 4. **Records the analyst's verdict.** A person opens an alert, decides what it really was, and closes it. The site then shows how often the model and the analysts agreed.
+
+![One alert: the model's grade, the chance of each grade, and the verdict form](reports/figures/app-alert.png)
 
 ## The data
 
@@ -54,7 +81,7 @@ The dataset is not stored in this repository.
 | API, syslog listener and web server | Python, FastAPI (one program) |
 | Web pages | React, TypeScript, Vite |
 | Database | SQLite (one file, `site.db`) |
-| Model | scikit-learn random forest with target encoding and a real-attack threshold (compared with logistic regression and a linear SVM) |
+| Model | scikit-learn random forest with target encoding and a real-attack threshold (compared with logistic regression, an SVM and a neural network) |
 
 Versions are pinned to the latest stable releases as of 17 November 2026 (see `backend/requirements.txt` and `frontend/package.json`).
 
@@ -110,12 +137,23 @@ You need **Python 3.13 or newer** and, once, **Node.js 22.12 or newer** to build
 
 To work on the pages with live reload, run `npm run dev` in `frontend/` while the site runs, and open <http://127.0.0.1:5173>.
 
+## Put it online (optional)
+
+`Dockerfile` and `.gcloudignore` build a small online demo for Google Cloud Run. It starts with held-back GUIDE incidents (200 in my demo) and one account. The account is a normal one unless `DEMO_ROLE=admin` is set. Its database is temporary, so it goes back to the start whenever a new copy of the site starts.
+
+You need the trained model in `models/` and the alerts in `data/demo_alerts.jsonl` (both stay out of Git). Then, from this folder:
+
+```
+gcloud run deploy incident-grade-predictor --source . --region europe-west1 --allow-unauthenticated --memory 4Gi --cpu 1 --min-instances 0 --max-instances 1 --set-env-vars DEMO_USER=<username>,DEMO_PASSWORD=<at least 12 characters>
+```
+
 ## Security
 
 This is treated as a security product.
 
 - Passwords are hashed with Argon2. Nobody, including the admin, can read them.
 - An account locks for 15 minutes after 5 wrong attempts. An idle session signs out after 15 minutes.
+- For a demo at home, `AUTO_SIGN_IN_USER` in `.env` lets one account sign in without a password, from private network addresses only. It is **off by default**; anyone who can reach the site gets that account's rights.
 - Only an admin can create accounts. Admin pages are refused by the server for everyone else.
 - The website and the syslog listener answer on the local machine only, unless you change `BIND_ADDRESS` or `SYSLOG_HOST`. They are not meant to face the internet.
 - Every response carries security headers (a strict Content Security Policy, no framing, no caching of pages), and large requests are refused.
@@ -138,7 +176,7 @@ The tests cover sign-in, lockout, roles, the queue order, verdicts and the syslo
 backend/    API, sign-in, queue, syslog listener, web server, tests
 frontend/   the web pages (built into frontend/dist, served by the backend)
 sender/     script that sends alerts over syslog
-notebooks/  the model work: 1.0 EDA and cleaning, 2.0 preprocessing, 3.0 models
+notebooks/  the model work: full-notebook (everything in one file), or 1.0 EDA and cleaning, 2.0 preprocessing, 3.0 models
 data/       the GUIDE data (not in Git): raw, interim, processed
 models/     the saved model (not in Git)
 reports/    figures for the slides and this README

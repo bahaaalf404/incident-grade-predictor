@@ -30,7 +30,7 @@ class ScoreResult:
 def result_from_probabilities(p_tp: float, p_bp: float, p_fp: float,
                               tp_threshold: float | None = None) -> ScoreResult:
     """Pick the most likely grade. With tp_threshold, a real-attack chance of at least
-    that value is enough to call it a real attack (section 7.1 of notebook 3.0)."""
+    that value is enough to call it a real attack (section 10 of notebook 3.0)."""
     total = p_tp + p_bp + p_fp
     probs = {GRADE_TP: p_tp / total, GRADE_BP: p_bp / total, GRADE_FP: p_fp / total}
     grade = max(probs, key=probs.get)
@@ -123,7 +123,7 @@ class ModelScorer:
     name = "Random forest (GUIDE, notebook 3.0)"
     is_placeholder = False
 
-    # Measured once on the 303,220 unseen test incidents (notebook 3.0, section 8).
+    # Measured once on the 303,220 unseen test incidents (notebook 3.0, section 11).
     METRICS = {
         "real attacks caught": 0.811,
         "real-attack flags that were right": 0.535,
@@ -131,7 +131,7 @@ class ModelScorer:
     }
 
     # Average SHAP push towards "Real attack", grouped into plain-language factors
-    # (notebook 3.0, section 9.2, 200 validation incidents). Shares of the total.
+    # (notebook 3.0, section 12.2, 200 validation incidents). Shares of the total.
     FACTORS = FACTORS_FROM_SHAP
 
     def __init__(self, path: Path):

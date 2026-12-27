@@ -1,5 +1,5 @@
 // Sign-in with username and password. Also the forced password change.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { api, setCsrf } from '../api';
 import type { Me } from '../api';
@@ -26,6 +26,23 @@ export function SignIn({ notice, onDone }: { notice?: string; onDone: (me: Me) =
   const [password, setPassword] = useState('');
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const [autoSignIn, setAutoSignIn] = useState(false);
+
+  useEffect(() => {
+    api.signInOptions().then((options) => setAutoSignIn(options.auto_sign_in), () => undefined);
+  }, []);
+
+  async function openWithoutPassword() {
+    setBusy(true);
+    setError(null);
+    try {
+      onDone(await api.autoSignIn());
+    } catch (problem) {
+      setError(problem);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -46,6 +63,11 @@ export function SignIn({ notice, onDone }: { notice?: string; onDone: (me: Me) =
   return (
     <Frame title="Sign in">
       {notice && <p className="note info">{notice}</p>}
+      {autoSignIn && (
+        <button className="primary wide" onClick={openWithoutPassword} disabled={busy}>
+          Open the app
+        </button>
+      )}
       <form onSubmit={submit}>
         <label>
           Username

@@ -20,7 +20,15 @@ export function App() {
   }, []);
 
   const refresh = useCallback(() => {
-    api.me().then(adoptSession, () => setView({ kind: 'signedOut' }));
+    // Not signed in yet: try the demo account (if the site allows it), else show the sign-in page.
+    api
+      .me()
+      .catch(async (problem) => {
+        const { auto_sign_in } = await api.signInOptions();
+        if (!auto_sign_in) throw problem;
+        return api.autoSignIn();
+      })
+      .then(adoptSession, () => setView({ kind: 'signedOut' }));
   }, [adoptSession]);
 
   useEffect(() => {

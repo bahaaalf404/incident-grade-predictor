@@ -1,0 +1,21 @@
+# What is sent to Google Cloud: only what the Dockerfile needs. Everything else stays here.
+/*
+!/Dockerfile
+!/backend/
+!/frontend/
+!/models/
+!/data/
+/backend/tests/
+/frontend/node_modules/
+/frontend/dist/
+/models/*
+!/models/incident_grade_rf.pkl
+/data/*
+!/data/demo_alerts.jsonl
+__pycache__/
+*.db
+.env
+.env.*
+
+# Test leftovers
+.pytest_cache/

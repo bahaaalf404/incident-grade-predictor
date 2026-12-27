@@ -5,6 +5,8 @@ import tempfile
 _tmp = tempfile.mkdtemp(prefix="igp-tests-")
 os.environ["DATABASE_URL"] = "sqlite:///" + os.path.join(_tmp, "test.db").replace("\\", "/")
 os.environ["SYSLOG_ENABLED"] = "false"
+os.environ["DEMO_USER"] = ""
+os.environ["AUTO_SIGN_IN_USER"] = ""  # off, whatever the local .env says
 # The everyday tests use the stand-in rules; test_model_scorer.py loads the real model itself.
 os.environ["MODEL_PATH"] = os.path.join(_tmp, "no-model.pkl")
 

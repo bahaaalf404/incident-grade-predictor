@@ -114,6 +114,7 @@ export function setSignedOutHandler(handler: ((code: string) => void) | null): v
 }
 
 interface Options {
+  autoSignIn?: boolean; // sign-in without a password (demo setting)
   background?: boolean; // automatic refresh: does not count as user activity
   quiet?: boolean; // do not treat "not signed in" as a sign-out event
 }
@@ -123,6 +124,7 @@ async function request<T>(method: string, path: string, body?: unknown, options:
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken;
   if (options.background) headers['X-Background'] = '1';
+  if (options.autoSignIn) headers['X-Auto-Sign-In'] = '1';
 
   let response: Response;
   try {
@@ -184,6 +186,8 @@ export function messageFor(error: unknown): string {
 
 export const api = {
   me: () => request<Me>('GET', '/auth/me', undefined, { quiet: true }),
+  signInOptions: () => request<{ auto_sign_in: boolean }>('GET', '/auth/options', undefined, { quiet: true }),
+  autoSignIn: () => request<Me>('POST', '/auth/auto', undefined, { quiet: true, autoSignIn: true }),
   login: (username: string, password: string) =>
     request<Me>('POST', '/auth/login', { username, password }, { quiet: true }),
   changePassword: (current_password: string, new_password: string) =>

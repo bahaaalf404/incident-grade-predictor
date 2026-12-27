@@ -29,6 +29,16 @@ class Settings(BaseSettings):
     lockout_attempts: int = 5
     lockout_minutes: int = 15
 
+    # Demo setting: this account signs in without a password, from the local network only.
+    # Empty = off (the safe default).
+    auto_sign_in_user: str = ""
+
+    # Online demo only (see demo_seed.py): fills an empty database when the site starts.
+    demo_user: str = ""
+    demo_password: str = ""
+    demo_role: str = "analyst"  # or "admin"
+    demo_alerts_file: Path | None = None
+
     syslog_enabled: bool = True
     syslog_host: str = "127.0.0.1"
     syslog_port: int = 5514
