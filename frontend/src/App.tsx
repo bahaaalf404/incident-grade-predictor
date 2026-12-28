@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, setCsrf, setSignedOutHandler } from './api';
 import type { Me } from './api';
 import { useLoad } from './components';
-import { AdminActivity, AdminConnector, AdminUsers } from './pages/Admin';
+import { AdminActivity, AdminConnector, AdminTestData, AdminUsers } from './pages/Admin';
 import { AlertDetail } from './pages/AlertDetail';
 import { HowModelDecides, Overview } from './pages/Insight';
 import { Queue } from './pages/Queue';
@@ -94,6 +94,7 @@ function Shell({ me, onSignOut }: { me: Me; onSignOut: (notice?: string) => void
   ];
   const adminLinks: [string, string][] = [
     ['/admin/users', 'Users'],
+    ['/admin/test-data', 'Test data'],
     ['/admin/connector', 'Connector'],
     ['/admin/activity', 'Activity log'],
   ];
@@ -108,6 +109,7 @@ function Shell({ me, onSignOut }: { me: Me; onSignOut: (notice?: string) => void
   else if (path === '/account') page = <ChangePassword forced={false} onDone={() => undefined} />;
   else if (path.startsWith('/admin/') && !isAdmin) page = <p className="note warn">This page is for admins only.</p>;
   else if (path === '/admin/users') page = <AdminUsers myId={me.user.id} />;
+  else if (path === '/admin/test-data') page = <AdminTestData />;
   else if (path === '/admin/connector') page = <AdminConnector />;
   else if (path === '/admin/activity') page = <AdminActivity />;
   else page = <p className="note warn">That page does not exist.</p>;

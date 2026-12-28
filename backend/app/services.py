@@ -1,9 +1,13 @@
-"""Shared actions: activity log and alert intake."""
+"""Shared actions: activity log, alert intake and test data."""
+import json
+import random
+
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
 
+from .config import get_settings
 from .db import SessionLocal
 from .models import ActivityLog, Alert
 from .schemas import AlertIn
@@ -50,6 +54,20 @@ def ingest_alert(db: DbSession, raw: dict, source_host: str = "") -> str:
         db.rollback()
         return "duplicate"
     return "accepted"
+
+
+def add_test_alerts(db: DbSession, count: int) -> list[str]:
+    """Take random held-back test incidents that are not on the site yet and grade them with the model.
+
+    Returns the IDs of the alerts that were added: fewer than count if the file runs out.
+    Raises FileNotFoundError if the file with test incidents is missing.
+    """
+    with open(get_settings().test_pool_file, encoding="utf-8") as handle:
+        pool = [json.loads(line) for line in handle if line.strip()]
+    already_here = set(db.scalars(select(Alert.external_id)))
+    unused = [raw for raw in pool if raw["incident_id"] not in already_here]
+    chosen = random.sample(unused, min(count, len(unused)))
+    return [raw["incident_id"] for raw in chosen if ingest_alert(db, raw, "test-data") == "accepted"]
 
 
 def ingest_from_listener(raw: dict, source_host: str) -> str:

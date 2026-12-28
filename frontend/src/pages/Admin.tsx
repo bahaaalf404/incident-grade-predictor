@@ -1,11 +1,11 @@
-// Admin pages: users, connector and demo data, activity log.
+// Admin pages: users, test data, connector, activity log.
 // The server refuses these for analysts; hiding the links is only for tidiness.
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../api';
 import type { Role, UserRow } from '../api';
 import { Card, ErrorNote, Stat, useLoad } from '../components';
-import { actionLabel, when } from '../labels';
+import { GRADES, GRADE_LABEL, actionLabel, when } from '../labels';
 
 export function AdminUsers({ myId }: { myId: number }) {
   const { data: users, error, reload } = useLoad(() => api.users(), []);
@@ -152,33 +152,109 @@ export function AdminUsers({ myId }: { myId: number }) {
   );
 }
 
-export function AdminConnector() {
-  const { data, error, reload } = useLoad((background) => api.connector(background), [], 5);
-  const [confirm, setConfirm] = useState('');
-  const [resetError, setResetError] = useState<unknown>(null);
+export function AdminTestData() {
+  const { data: overview, error, reload } = useLoad((background) => api.overview(background), [], 5);
+  const [busy, setBusy] = useState<'' | 'adding' | 'clearing'>('');
+  const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState('');
+  const [actionError, setActionError] = useState<unknown>(null);
 
-  async function reset(event: FormEvent) {
-    event.preventDefault();
-    setResetError(null);
+  async function run(kind: 'adding' | 'clearing', action: () => Promise<string>) {
+    setBusy(kind);
     setMessage('');
+    setActionError(null);
     try {
-      const result = await api.resetDemo(confirm);
-      setMessage(`${result.removed} alerts removed. The queue is empty.`);
-      setConfirm('');
-      reload();
+      setMessage(await action());
     } catch (problem) {
-      setResetError(problem);
+      setActionError(problem);
     }
+    setConfirming(false);
+    setBusy('');
+    reload();
   }
 
+  const add = () =>
+    run('adding', async () => {
+      const { added, by_predicted_grade: grades } = await api.addTestData();
+      const parts = GRADES.map((grade) => `${GRADE_LABEL[grade]}: ${grades[grade]}`).join(', ');
+      return `${added} test incidents added. The model graded them as ${parts}.`;
+    });
+
+  const clear = () =>
+    run('clearing', async () => {
+      const { removed } = await api.clearAlerts();
+      return `${removed} alerts cleared. The queue is empty.`;
+    });
+
+  const total = overview?.total ?? 0;
+
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1>Test data</h1>
+          <p className="muted">Fill the queue with test incidents, or empty it to start again.</p>
+        </div>
+      </div>
+      <ErrorNote error={error ?? actionError} />
+      {message && (
+        <p className="note ok" role="status">
+          {message}
+        </p>
+      )}
+      <div className="grid two">
+        <Card title="Add test incidents">
+          <p>
+            Adds 50 random incidents from the test data, which the model never saw in training. The model grades each one
+            and puts it in the queue. Click again to add 50 more.
+          </p>
+          <button className="primary" onClick={add} disabled={busy !== ''}>
+            {busy === 'adding' ? 'Adding and grading…' : 'Add 50 test incidents'}
+          </button>
+        </Card>
+
+        <Card title="Clear all alerts">
+          <p>Removes every alert, waiting and closed, with its verdict. Users and the activity log are kept.</p>
+          {confirming ? (
+            <>
+              <p>
+                <strong>Remove all {total} alerts? This cannot be undone.</strong>
+              </p>
+              <div className="row">
+                <button className="danger" onClick={clear} disabled={busy !== ''}>
+                  {busy === 'clearing' ? 'Clearing…' : 'Yes, clear all'}
+                </button>
+                <button onClick={() => setConfirming(false)} disabled={busy !== ''}>
+                  Cancel
+                </button>
+              </div>
+            </>
+          ) : (
+            <button className="danger" onClick={() => setConfirming(true)} disabled={busy !== '' || total === 0}>
+              Clear all alerts
+            </button>
+          )}
+        </Card>
+      </div>
+
+      <div className="grid three">
+        <Stat label="Alerts on the site" value={overview ? total : '…'} />
+        <Stat label="Waiting" value={overview?.open ?? '…'} />
+        <Stat label="Closed" value={overview?.closed ?? '…'} />
+      </div>
+    </>
+  );
+}
+
+export function AdminConnector() {
+  const { data, error } = useLoad((background) => api.connector(background), [], 5);
   const running = Boolean(data?.enabled && (data.udp_running || data.tcp_running));
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>Connector and demo data</h1>
+          <h1>Connector</h1>
           <p className="muted">The connector receives alerts over syslog, the way a SIEM forwards them.</p>
         </div>
         <span className={`pill ${running ? 'open' : 'closed'}`}>{running ? 'Connector running' : 'Connector stopped'}</span>
@@ -223,24 +299,6 @@ export function AdminConnector() {
         </>
       )}
       {data && !data.enabled && <p className="note warn">The connector is switched off in the site settings.</p>}
-
-      <Card title="Reset demo data" className="narrow">
-        <p>
-          This removes every alert, waiting and closed, so a demo can start from an empty queue. Users and the activity log
-          are kept. It cannot be undone.
-        </p>
-        <form onSubmit={reset}>
-          <label>
-            Type RESET to confirm
-            <input value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" />
-          </label>
-          <ErrorNote error={resetError} />
-          {message && <p className="note ok">{message}</p>}
-          <button className="danger" disabled={confirm !== 'RESET'}>
-            Remove all alerts
-          </button>
-        </form>
-      </Card>
     </>
   );
 }

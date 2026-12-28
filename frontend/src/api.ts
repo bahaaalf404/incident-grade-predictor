@@ -175,7 +175,9 @@ const MESSAGES: Record<string, string> = {
   last_admin: 'This is the only active admin. Make another admin first.',
   already_closed: 'This alert is already closed.',
   not_found: 'That item does not exist.',
-  confirmation_required: 'Type RESET to confirm.',
+  confirmation_required: 'Please confirm first.',
+  test_data_missing: 'The file with test incidents is not on this copy of the site.',
+  test_data_used_up: 'All test incidents are already on the site. Clear the alerts to use them again.',
   invalid_input: 'Something in the form is not valid. Check it and try again.',
 };
 
@@ -212,7 +214,9 @@ export const api = {
   resetPassword: (id: number, new_password: string) =>
     request<UserRow>('POST', `/admin/users/${id}/reset-password`, { new_password }),
   connector: (background = false) => request<Connector>('GET', '/admin/connector', undefined, { background }),
-  resetDemo: (confirm: string) => request<{ removed: number }>('POST', '/admin/demo/reset', { confirm }),
+  clearAlerts: () => request<{ removed: number }>('POST', '/admin/demo/reset', { confirm: 'RESET' }),
+  addTestData: () =>
+    request<{ added: number; by_predicted_grade: Record<Grade, number> }>('POST', '/admin/demo/add'),
   activity: (offset: number) =>
     request<{ total: number; items: ActivityRow[] }>('GET', `/admin/activity?limit=50&offset=${offset}`),
 };

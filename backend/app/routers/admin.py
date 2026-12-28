@@ -1,4 +1,4 @@
-"""Admin pages: users, connector and demo data, activity log.
+"""Admin pages: users, test data, connector, activity log.
 
 Every endpoint here depends on require_admin, so an analyst is refused by the server
 even if they type the address by hand.
@@ -9,10 +9,12 @@ from sqlalchemy.orm import Session as DbSession
 
 from ..db import get_db, utcnow
 from ..deps import client_ip, require_admin
-from ..models import ROLE_ADMIN, ActivityLog, Alert, Session, User
+from ..models import GRADES, ROLE_ADMIN, ActivityLog, Alert, Session, User
 from ..schemas import ResetDemoIn, ResetPasswordIn, UserCreateIn, UserUpdateIn
 from ..security import USERNAME_RE, hash_password, password_problem
-from ..services import log_activity
+from ..services import add_test_alerts, log_activity
+
+TEST_BATCH = 50  # incidents added by one click
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
@@ -130,6 +132,22 @@ def reset_demo(body: ResetDemoIn, request: Request, admin: User = Depends(requir
     log_activity(db, "demo_data_reset", admin.username, f"{removed} alerts removed", client_ip(request))
     db.commit()
     return {"removed": removed}
+
+
+@router.post("/demo/add")
+def add_test_data(request: Request, admin: User = Depends(require_admin), db: DbSession = Depends(get_db)):
+    """Add 50 random incidents from the held-back test data. The model grades each one."""
+    try:
+        added = add_test_alerts(db, TEST_BATCH)
+    except FileNotFoundError:
+        raise HTTPException(409, "test_data_missing") from None
+    if not added:
+        raise HTTPException(409, "test_data_used_up")
+    grades = dict(db.execute(select(Alert.predicted_grade, func.count()).where(Alert.external_id.in_(added))
+                             .group_by(Alert.predicted_grade)).all())
+    log_activity(db, "test_data_added", admin.username, f"{len(added)} test incidents added", client_ip(request))
+    db.commit()
+    return {"added": len(added), "by_predicted_grade": {grade: grades.get(grade, 0) for grade in GRADES}}
 
 
 @router.get("/activity")

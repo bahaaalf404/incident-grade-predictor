@@ -12,6 +12,10 @@ The model never saw these incidents: they come from GUIDE_Test.csv. Both files s
 outside Git. Run with the notebook environment (it needs pandas and pyarrow):
 
   python sender/export_held_back.py --count 500
+
+The "Add 50 test incidents" button on the site draws from a larger file, data/test_pool.jsonl:
+
+  python sender/export_held_back.py --count 5000 --seed 7 --name test_pool
 """
 import argparse
 import json
@@ -58,6 +62,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Export held-back test incidents for the demo.")
     parser.add_argument("--count", type=int, default=500, help="how many incidents (default 500)")
     parser.add_argument("--seed", type=int, default=42, help="random seed for the sample")
+    parser.add_argument("--name", default="held_back_alerts", help="output file name, without .jsonl")
     args = parser.parse_args()
 
     incidents = pd.read_parquet(SOURCE)
@@ -66,7 +71,8 @@ def main() -> None:
     ent_cols = [c for c in incidents.columns if c.startswith("ent_")]
 
     alerts = [to_alert(row, cat_cols, ent_cols) for _, row in sample.iterrows()]
-    out_alerts = ROOT / "data" / "held_back_alerts.jsonl"
+    out_alerts = ROOT / "data" / f"{args.name}.jsonl"
+    out_truth = ROOT / "data" / ("held_back_truth.csv" if args.name == "held_back_alerts" else f"{args.name}_truth.csv")
     with open(out_alerts, "w", encoding="utf-8", newline="\n") as handle:
         for alert in alerts:
             handle.write(json.dumps(alert, separators=(",", ":")) + "\n")
@@ -76,8 +82,8 @@ def main() -> None:
         "true_grade": sample["IncidentGrade"].values,
         "test_row": sample.index,
     })
-    truth.to_csv(ROOT / "data" / "held_back_truth.csv", index=False)
-    print(f"Wrote {len(alerts)} alerts to {out_alerts.relative_to(ROOT)} and their grades to data/held_back_truth.csv")
+    truth.to_csv(out_truth, index=False)
+    print(f"Wrote {len(alerts)} alerts to {out_alerts.relative_to(ROOT)} and their grades to {out_truth.relative_to(ROOT)}")
     print(truth["true_grade"].value_counts(normalize=True).round(3).to_string())
 
 

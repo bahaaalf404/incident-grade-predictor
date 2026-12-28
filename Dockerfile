@@ -16,7 +16,7 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/app backend/app
 COPY --from=pages /pages/dist frontend/dist
 COPY models/incident_grade_rf.pkl models/incident_grade_rf.pkl
-COPY data/demo_alerts.jsonl data/demo_alerts.jsonl
+COPY data/demo_alerts.jsonl data/test_pool.jsonl data/
 
 # The database is temporary: every new copy of the site starts with the demo alerts.
 ENV PYTHONUNBUFFERED=1 \

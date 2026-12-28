@@ -1,6 +1,9 @@
+import json
+
 from conftest import make_user, sign_in
 from fastapi.testclient import TestClient
 
+from app.config import get_settings
 from app.db import SessionLocal
 from app.main import app
 from app.services import ingest_alert
@@ -78,6 +81,7 @@ def test_analyst_cannot_use_admin_pages(client):
     assert client.get("/api/admin/activity").status_code == 403
     assert client.get("/api/admin/connector").status_code == 403
     assert client.post("/api/admin/demo/reset", headers=headers, json={"confirm": "RESET"}).status_code == 403
+    assert client.post("/api/admin/demo/add", headers=headers).status_code == 403
     assert client.post("/api/admin/users", headers=headers,
                        json={"username": "eve", "role": "admin", "password": "a long password 123"}).status_code == 403
 
@@ -129,3 +133,25 @@ def test_admin_resets_demo_data_and_reads_the_activity_log(client):
     actions = [row["action"] for row in client.get("/api/admin/activity").json()["items"]]
     assert "signed_in" in actions and "demo_data_reset" in actions
     assert client.get("/api/admin/connector").json() == {"enabled": False}
+
+
+def test_admin_adds_50_test_incidents_per_click(client, monkeypatch, tmp_path):
+    make_user("boss", role="admin")
+    headers = sign_in(client, "boss")
+    pool = tmp_path / "pool.jsonl"
+    monkeypatch.setattr(get_settings(), "test_pool_file", pool)
+    assert client.post("/api/admin/demo/add", headers=headers).json()["detail"] == "test_data_missing"
+
+    seen = "2024-06-10T05:51:50+00:00"
+    pool.write_text("".join(json.dumps({"incident_id": f"pool-{n}", "category": "Malware", "first_seen": seen,
+                                        "last_seen": seen}) + "\n" for n in range(120)), encoding="utf-8")
+    assert client.post("/api/admin/demo/add").status_code == 403  # refused without the CSRF token
+    for expected, total in ((50, 50), (50, 100), (20, 120)):  # never the same incident twice
+        result = client.post("/api/admin/demo/add", headers=headers).json()
+        assert result["added"] == expected == sum(result["by_predicted_grade"].values())
+        assert client.get("/api/overview").json()["total"] == total
+    assert client.post("/api/admin/demo/add", headers=headers).json()["detail"] == "test_data_used_up"
+
+    # After clearing, the same incidents can be used again.
+    assert client.post("/api/admin/demo/reset", headers=headers, json={"confirm": "RESET"}).json()["removed"] == 120
+    assert client.post("/api/admin/demo/add", headers=headers).json()["added"] == 50

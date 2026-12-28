@@ -1,6 +1,7 @@
-"""Fills an empty database for the online demo: one account and the demo alerts.
+"""Fills an empty database for the online demo: one account, an optional guest
+account and the demo alerts.
 
-Used only when DEMO_USER is set. The password comes from DEMO_PASSWORD, never from the code.
+Used only when DEMO_USER is set. The passwords come from the settings, never from the code.
 """
 import json
 import logging
@@ -21,20 +22,28 @@ def seed_demo() -> None:
     username = settings.demo_user.strip().lower()
     if not username:
         return
-    if not USERNAME_RE.fullmatch(username):
-        raise RuntimeError("DEMO_USER is not a valid username")
     if settings.demo_role not in ROLES:
         raise RuntimeError("DEMO_ROLE must be analyst or admin")
-    problem = password_problem(settings.demo_password, username)
-    if problem:
-        raise RuntimeError(f"DEMO_PASSWORD cannot be used: {problem}")
+    accounts = [("DEMO", username, settings.demo_password, settings.demo_role)]
+    # Guests are always analysts: they can grade alerts but cannot open the admin pages.
+    guest = settings.demo_guest_user.strip().lower()
+    if guest:
+        accounts.append(("DEMO_GUEST", guest, settings.demo_guest_password, "analyst"))
+    if guest == username:
+        raise RuntimeError("DEMO_GUEST_USER must differ from DEMO_USER")
+    for setting, name, password, _ in accounts:
+        if not USERNAME_RE.fullmatch(name):
+            raise RuntimeError(f"{setting}_USER is not a valid username")
+        problem = password_problem(password, name)
+        if problem:
+            raise RuntimeError(f"{setting}_PASSWORD cannot be used: {problem}")
 
     with SessionLocal() as db:
         if db.scalar(select(User.id).limit(1)) is not None:
             return  # already filled
-        # An analyst (the default) can grade alerts but cannot open the admin pages.
-        db.add(User(username=username, role=settings.demo_role, password_hash=hash_password(settings.demo_password)))
-        log_activity(db, "user_created", "online demo", f"{username} as {settings.demo_role}")
+        for _, name, password, role in accounts:
+            db.add(User(username=name, role=role, password_hash=hash_password(password)))
+            log_activity(db, "user_created", "online demo", f"{name} as {role}")
         db.commit()
         count = 0
         if settings.demo_alerts_file:
@@ -43,4 +52,4 @@ def seed_demo() -> None:
                     if line.strip():
                         ingest_alert(db, json.loads(line), "demo-siem")
                         count += 1
-    log.info("Online demo ready: account '%s' and %d alerts", username, count)
+    log.info("Online demo ready: accounts %s and %d alerts", [a[1] for a in accounts], count)

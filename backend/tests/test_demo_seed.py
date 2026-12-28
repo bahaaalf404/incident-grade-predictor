@@ -61,3 +61,24 @@ def test_refuses_a_weak_password(online, monkeypatch):
     monkeypatch.setattr(get_settings(), "demo_password", "")
     with pytest.raises(RuntimeError):
         seed_demo()
+
+
+def test_guest_account_is_an_analyst(online, monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "demo_role", "admin")
+    monkeypatch.setattr(settings, "demo_guest_user", "visitor")
+    monkeypatch.setattr(settings, "demo_guest_password", PASSWORD + "-guest")
+    with TestClient(app) as client:  # starting the site fills the database
+        assert (count(User.id), count(Alert.id)) == (2, 3)
+        sign_in(client, "visitor", PASSWORD + "-guest")
+        assert client.get("/api/overview").status_code == 200
+        assert client.get("/api/admin/users").status_code == 403
+
+
+@pytest.mark.parametrize("name, password", [("visitor", ""), ("tutor", PASSWORD), ("no spaces", PASSWORD)])
+def test_refuses_a_bad_guest_account(online, monkeypatch, name, password):
+    monkeypatch.setattr(get_settings(), "demo_guest_user", name)
+    monkeypatch.setattr(get_settings(), "demo_guest_password", password)
+    with pytest.raises(RuntimeError):
+        seed_demo()
+    assert count(User.id) == 0

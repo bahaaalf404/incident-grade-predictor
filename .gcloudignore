@@ -12,6 +12,7 @@
 !/models/incident_grade_rf.pkl
 /data/*
 !/data/demo_alerts.jsonl
+!/data/test_pool.jsonl
 __pycache__/
 *.db
 .env

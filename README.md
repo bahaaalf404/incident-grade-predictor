@@ -62,7 +62,7 @@ The model file is not in Git: without it, the site falls back to simple stand-in
 5. Choose what the alert really was (real attack, harmless or false alarm) and close it.
 6. Open **Overview** to see how often the model agreed with the analysts, and **How the model decides** to see what matters most to it.
 
-The online copy starts with 200 incidents that the model never saw in training. Verdicts are reset whenever it restarts. To run the site on your own computer, see [Run it](#run-it).
+The online copy starts with 200 incidents that the model never saw in training. An admin can add 50 more with one click, or clear the queue, on the **Test data** page. The site goes back to the first 200 whenever it restarts. To run the site on your own computer, see [Run it](#run-it).
 
 ## The data
 
@@ -86,7 +86,8 @@ The dataset is not stored in this repository.
 | Overview | Analyst, Admin | Counts, grades, and how often the model agreed with the analysts |
 | How the model decides | Analyst, Admin | What the grades mean and which factors matter most |
 | Users | Admin | Create and disable users, change roles, reset passwords |
-| Connector | Admin | Whether the syslog connector is running; reset the demo data |
+| Test data | Admin | Two buttons: add 50 random test incidents for the model to grade, or clear all alerts |
+| Connector | Admin | Whether the syslog connector is running |
 | Activity log | Admin | Sign-ins and actions |
 
 ## How it is built
@@ -148,6 +149,12 @@ You need **Python 3.13 or newer** and, once, **Node.js 22.12 or newer** to build
 
    The model never saw these incidents. Their real grades go to `data/held_back_truth.csv`, which the site never reads. For quick tests without the data, `python sender/send_alerts.py --synthetic 30` sends made-up alerts; they are not real data and are never used to train or judge the model.
 
+   For the "Add 50 test incidents" button (Admin, Test data), export a larger set once:
+
+   ```bash
+   python sender/export_held_back.py --count 5000 --seed 7 --name test_pool
+   ```
+
 `Ctrl+C` stops the site.
 
 To work on the pages with live reload, run `npm run dev` in `frontend/` while the site runs, and open <http://127.0.0.1:5173>.
@@ -156,7 +163,9 @@ To work on the pages with live reload, run `npm run dev` in `frontend/` while th
 
 `Dockerfile` and `.gcloudignore` build a small online demo for Google Cloud Run. It starts with held-back GUIDE incidents (200 in my demo) and one account. The account is a normal one unless `DEMO_ROLE=admin` is set. Its database is temporary, so it goes back to the start whenever a new copy of the site starts.
 
-You need the trained model in `models/` and the alerts in `data/demo_alerts.jsonl` (both stay out of Git). Then, from this folder:
+For visitors, `DEMO_GUEST_USER` and `DEMO_GUEST_PASSWORD` add a second account that can use the queue but not the admin pages.
+
+You need the trained model in `models/`, and `data/demo_alerts.jsonl` and `data/test_pool.jsonl` (all stay out of Git). Then, from this folder:
 
 ```
 gcloud run deploy incident-grade-predictor --source . --region europe-west1 --allow-unauthenticated --memory 4Gi --cpu 1 --min-instances 0 --max-instances 1 --set-env-vars DEMO_USER=<username>,DEMO_PASSWORD=<at least 12 characters>

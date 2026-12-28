@@ -37,7 +37,13 @@ class Settings(BaseSettings):
     demo_user: str = ""
     demo_password: str = ""
     demo_role: str = "analyst"  # or "admin"
+    # A second account for visitors, always an analyst. Empty = no second account.
+    demo_guest_user: str = ""
+    demo_guest_password: str = ""
     demo_alerts_file: Path | None = None
+
+    # Held-back test incidents for the "Add 50 test incidents" button (Admin, Test data).
+    test_pool_file: Path = ROOT / "data" / "test_pool.jsonl"
 
     syslog_enabled: bool = True
     syslog_host: str = "127.0.0.1"

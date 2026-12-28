@@ -106,7 +106,8 @@ const ACTION_LABEL: Record<string, string> = {
   user_disabled: 'User disabled',
   role_changed: 'Role changed',
   alert_closed: 'Alert closed',
-  demo_data_reset: 'Demo data reset',
+  demo_data_reset: 'All alerts cleared',
+  test_data_added: 'Test incidents added',
 };
 
 export function actionLabel(action: string): string {
