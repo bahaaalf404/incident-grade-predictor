@@ -6,7 +6,11 @@ Security teams receive far more alerts than they can check, and most of them tur
 
 It is a capstone project for a data science bootcamp.
 
-**Read the whole analysis in one file: [`notebooks/full-notebook.ipynb`](notebooks/full-notebook.ipynb)** (the technical report).
+| | |
+|---|---|
+| **Live website** | <https://incident-grade-predictor-554470000652.europe-west1.run.app> (sign-in required) |
+| **Technical report** | [`notebooks/full-notebook.ipynb`](notebooks/full-notebook.ipynb): the whole analysis in one file |
+| **Presentation** | [`reports/presentation.pdf`](reports/presentation.pdf) |
 
 ![The alert queue, with the most likely real attacks at the top](reports/figures/app-queue.png)
 
@@ -48,6 +52,17 @@ The model file is not in Git: without it, the site falls back to simple stand-in
 4. **Records the analyst's verdict.** A person opens an alert, decides what it really was, and closes it. The site then shows how often the model and the analysts agreed.
 
 ![One alert: the model's grade, the chance of each grade, and the verdict form](reports/figures/app-alert.png)
+
+## How to use the website
+
+1. Open the [live website](https://incident-grade-predictor-554470000652.europe-west1.run.app). If nobody has used it for a while, the first page can take about 30 seconds to load.
+2. Sign in. Accounts are created by the admin; there is no public sign-up.
+3. The **queue** opens with the most likely real attacks at the top. Open the first alert.
+4. Read the model's grade, the chance of each grade, and what arrived with the alert.
+5. Choose what the alert really was (real attack, harmless or false alarm) and close it.
+6. Open **Overview** to see how often the model agreed with the analysts, and **How the model decides** to see what matters most to it.
+
+The online copy starts with 200 incidents that the model never saw in training. Verdicts are reset whenever it restarts. To run the site on your own computer, see [Run it](#run-it).
 
 ## The data
 
@@ -179,7 +194,7 @@ sender/     script that sends alerts over syslog
 notebooks/  the model work: full-notebook (everything in one file), or 1.0 EDA and cleaning, 2.0 preprocessing, 3.0 models
 data/       the GUIDE data (not in Git): raw, interim, processed
 models/     the saved model (not in Git)
-reports/    figures for the slides and this README
+reports/    the presentation (PDF) and the figures
 references/ data sources and papers
 docs/       the project plan
 ```
